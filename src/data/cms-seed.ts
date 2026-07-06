@@ -1,4 +1,9 @@
 import { HOME_MODULES } from "../lib/content-rules.ts";
+import {
+  buildMediaSeedsFromTravel,
+  mapTravelSiteSettings,
+  mapTravelToursToRecords,
+} from "../lib/travel-data-mapper.ts";
 import type {
   AuditLogEntry,
   FieldDefinition,
@@ -7,6 +12,11 @@ import type {
   SiteSettings,
   TourRecord,
 } from "../types/cms.ts";
+
+/**
+ * Snapshot aligned with Midearth-Travel production content (2026-07-06).
+ * Source of truth: ../Midearth-Travel/src/data/* and homepage components.
+ */
 
 const commonUpdatedAt = "2026-07-06T09:00:00Z";
 
@@ -30,8 +40,8 @@ function createModule(
     name: definition.name,
     description,
     status,
-    publishedVersion: status === "unpublished" ? 0 : index + 4,
-    draftVersion: status === "draft" ? index + 5 : null,
+    publishedVersion: status === "unpublished" ? 0 : 1,
+    draftVersion: status === "draft" ? 2 : null,
     updatedAt: commonUpdatedAt,
     fields,
     data,
@@ -54,12 +64,24 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
         required: true,
         maxLength: 20,
       },
+      {
+        key: "servicesLabel",
+        label: "Services label",
+        type: "text",
+        required: true,
+        maxLength: 20,
+      },
+      { key: "contactLabel", label: "Contact label", type: "text", required: true, maxLength: 20 },
+      { key: "bookNowLabel", label: "Book now label", type: "text", required: true, maxLength: 20 },
       { key: "bookNowLink", label: "Book now link", type: "link", required: true },
     ],
     {
       logoAlt: "MidEarth Travel logo",
       homeLabel: "Home",
       destinationsLabel: "Destinations",
+      servicesLabel: "Services",
+      contactLabel: "Contact",
+      bookNowLabel: "Book Now",
       bookNowLink: "tel:+16132365226",
     },
   ),
@@ -67,7 +89,7 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
     "hero",
     2,
     "Manage the fixed hero background, headline, broadcasts, and primary calls to action.",
-    "draft",
+    "published",
     [
       { key: "backgroundImage", label: "Background image", type: "image", required: true },
       { key: "titleMain", label: "Main title", type: "text", required: true, maxLength: 40 },
@@ -80,13 +102,22 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
         maxLength: 20,
       },
       { key: "primaryButtonLink", label: "Primary button link", type: "link", required: true },
+      {
+        key: "secondaryButtonText",
+        label: "Secondary button text",
+        type: "text",
+        maxLength: 20,
+      },
+      { key: "secondaryButtonLink", label: "Secondary button link", type: "link" },
     ],
     {
-      backgroundImage: "/hero/hero1.jpg",
+      backgroundImage: "/hero/hero-coast.jpg",
       titleMain: "Midearth Travel",
-      subtitle: "Your one-stop travel solution",
+      subtitle: "Your One-Stop Travel Solution",
       primaryButtonText: "Explore Tours",
-      primaryButtonLink: "/tours",
+      primaryButtonLink: "#tours",
+      secondaryButtonText: "Request Quote",
+      secondaryButtonLink: "#contact",
     },
   ),
   createModule(
@@ -97,11 +128,13 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
     [
       { key: "eyebrow", label: "Eyebrow", type: "text", maxLength: 30 },
       { key: "sectionTitle", label: "Section title", type: "text", required: true, maxLength: 40 },
+      { key: "seeAllLabel", label: "See all label", type: "text", maxLength: 40 },
       { key: "seeAllLink", label: "See all link", type: "link", required: true },
     ],
     {
-      eyebrow: "Featured Tours",
-      sectionTitle: "Curated journeys",
+      eyebrow: "Featured",
+      sectionTitle: "Our Top Picks",
+      seeAllLabel: "See all 8 tours",
       seeAllLink: "/tours",
     },
   ),
@@ -111,29 +144,33 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
     "Edit the six fixed destination category slots.",
     "published",
     [
+      { key: "eyebrow", label: "Eyebrow", type: "text", maxLength: 40 },
       { key: "sectionTitle", label: "Section title", type: "text", required: true, maxLength: 40 },
       { key: "subtitle", label: "Subtitle", type: "text", maxLength: 60 },
       { key: "deck", label: "Deck", type: "textarea", maxLength: 220 },
     ],
     {
-      sectionTitle: "Travel by destination",
-      subtitle: "Choose your region",
-      deck: "Fixed category cards keep the public site layout stable.",
+      eyebrow: "Explore Destinations",
+      sectionTitle: "Where to Go",
+      subtitle: "Explore Destinations",
+      deck: "Six broad strokes — pick one and we'll narrow it down. From a weekend in Niagara to nine days winding the Mediterranean, every category below has a real itinerary behind it.",
     },
   ),
   createModule(
     "exploreByMonth",
     5,
     "Manage copy and fixed monthly destination content.",
-    "draft",
+    "published",
     [
       { key: "eyebrowEn", label: "English eyebrow", type: "text", required: true, maxLength: 40 },
       { key: "titleEn", label: "English title", type: "text", required: true, maxLength: 40 },
+      { key: "subtitleEn", label: "English subtitle", type: "text", maxLength: 60 },
       { key: "isVisible", label: "Visible on public site", type: "toggle" },
     ],
     {
-      eyebrowEn: "Month by month",
-      titleEn: "Explore by season",
+      eyebrowEn: "Explore by Month",
+      titleEn: "When to Go",
+      subtitleEn: "Explore by Month",
       isVisible: true,
     },
   ),
@@ -143,13 +180,17 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
     "Edit travel service copy and fixed service cards.",
     "published",
     [
+      { key: "eyebrow", label: "Eyebrow", type: "text", maxLength: 40 },
       { key: "sectionTitle", label: "Section title", type: "text", required: true, maxLength: 40 },
       { key: "subtitle", label: "Subtitle", type: "text", maxLength: 80 },
+      { key: "deck", label: "Deck", type: "textarea", maxLength: 220 },
       { key: "isVisible", label: "Visible on public site", type: "toggle" },
     ],
     {
-      sectionTitle: "Travel services",
-      subtitle: "Flights, bus tours, custom trips, and support.",
+      eyebrow: "Beyond tours",
+      sectionTitle: "Travel Service",
+      subtitle: "Everything else, handled.",
+      deck: "Flights, hotels, charter coaches, travel insurance, visa paperwork. The unglamorous half of any trip — done by people who've done it ten thousand times.",
       isVisible: true,
     },
   ),
@@ -159,13 +200,15 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
     "Manage review heading, rating summary, and review entries.",
     "published",
     [
+      { key: "eyebrow", label: "Eyebrow", type: "text", maxLength: 40 },
       { key: "sectionTitle", label: "Section title", type: "text", required: true, maxLength: 80 },
       { key: "ratingSummary", label: "Rating summary", type: "text", required: true, maxLength: 60 },
       { key: "isVisible", label: "Visible on public site", type: "toggle" },
     ],
     {
-      sectionTitle: "Trusted by travelers",
-      ratingSummary: "4.9 average rating",
+      eyebrow: "Reviews",
+      sectionTitle: "From people we've sent somewhere.",
+      ratingSummary: "4.9 · 240+ Google reviews",
       isVisible: true,
     },
   ),
@@ -173,15 +216,22 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
     "finalCta",
     8,
     "Manage the fixed final contact call to action.",
-    "unpublished",
+    "published",
     [
       { key: "image", label: "CTA image", type: "image", required: true },
+      { key: "eyebrow", label: "Eyebrow", type: "text", maxLength: 40 },
       { key: "title", label: "Title", type: "text", required: true, maxLength: 80 },
+      { key: "description", label: "Description", type: "textarea", maxLength: 160 },
+      { key: "primaryButtonText", label: "Primary button text", type: "text", maxLength: 30 },
       { key: "primaryButtonLink", label: "Primary button link", type: "link", required: true },
     ],
     {
       image: "/final-cta-travel-flatlay.jpg",
-      title: "Plan your next journey",
+      eyebrow: "Get in touch",
+      title: "Tell us where, we'll figure out how.",
+      description:
+        "Use the form, or call the office. Either reaches a real desk in downtown Ottawa.",
+      primaryButtonText: "Start a booking",
       primaryButtonLink: "tel:+16132365226",
     },
   ),
@@ -191,16 +241,24 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
     "Manage quote request copy, email target, and QR images.",
     "published",
     [
+      { key: "eyebrow", label: "Eyebrow", type: "text", maxLength: 30 },
       { key: "titlePrefix", label: "Title prefix", type: "text", required: true, maxLength: 30 },
       { key: "titleEmphasis", label: "Title emphasis", type: "text", required: true, maxLength: 30 },
+      { key: "deck", label: "Deck", type: "textarea", maxLength: 160 },
+      { key: "emailPlaceholder", label: "Email placeholder", type: "text", maxLength: 40 },
       { key: "mailtoRecipient", label: "Mail recipient", type: "text", required: true },
       { key: "wechatQrImage", label: "WeChat QR image", type: "image" },
+      { key: "whatsappQrImage", label: "WhatsApp QR image", type: "image" },
     ],
     {
-      titlePrefix: "Request a",
-      titleEmphasis: "Travel Quote",
-      mailtoRecipient: "info@midearthtravel.example",
+      eyebrow: "Get a Quote",
+      titlePrefix: "Get a",
+      titleEmphasis: "Quote",
+      deck: "Contact us today for personalized travel quotes and the best deals on flights, hotels, and tour packages",
+      emailPlaceholder: "Enter your email",
+      mailtoRecipient: "info@midearth.ca",
       wechatQrImage: "/contact/wechat-qr.jpg",
+      whatsappQrImage: "/contact/whatsapp-qr.jpg",
     },
   ),
   createModule(
@@ -214,79 +272,19 @@ export const homeModuleSeeds: HomeModuleRecord[] = [
       { key: "copyrightText", label: "Copyright text", type: "text", required: true, maxLength: 120 },
     ],
     {
-      brandTitle: "MidEarth Travel",
-      brandDescription: "Local travel experts for thoughtful trips and reliable service.",
-      copyrightText: "Copyright 2026 MidEarth Travel. All rights reserved.",
+      brandTitle: "Midearth Travel",
+      brandDescription:
+        "Your one-stop travel solution. TICO certified member serving the community with professionalism and competitive prices.",
+      copyrightText: "© 2026 Midearth Travel Inc. All rights reserved.",
     },
   ),
 ];
 
-export const tourSeeds: TourRecord[] = [
-  {
-    slug: "vancouver-rockies-lake-louise",
-    title: "Vancouver, Rockies and Lake Louise",
-    region: "Canada",
-    duration: "7 days",
-    tourType: "Group Tour",
-    status: "published",
-    updatedAt: "2026-07-05T14:20:00Z",
-  },
-  {
-    slug: "american-east-coast-new-york",
-    title: "American East Coast and New York",
-    region: "United States",
-    duration: "5 days",
-    tourType: "Bus Tour",
-    status: "draft",
-    updatedAt: "2026-07-04T16:10:00Z",
-  },
-  {
-    slug: "southern-france-italy-venice",
-    title: "Southern France, Italy and Venice",
-    region: "Europe",
-    duration: "10 days",
-    tourType: "Group Tour",
-    status: "published",
-    updatedAt: "2026-07-03T11:45:00Z",
-  },
-];
+export const tourSeeds: TourRecord[] = mapTravelToursToRecords();
 
-export const mediaSeeds: MediaAsset[] = [
-  {
-    id: "media_hero_001",
-    fileName: "hero-coast.jpg",
-    type: "image",
-    url: "/hero/hero-coast.jpg",
-    sizeLabel: "2.4 MB",
-    usedBy: ["Hero"],
-    uploadedAt: "2026-07-01T10:00:00Z",
-  },
-  {
-    id: "media_qr_001",
-    fileName: "wechat-qr.jpg",
-    type: "qr",
-    url: "/contact/wechat-qr.jpg",
-    sizeLabel: "420 KB",
-    usedBy: ["Quote Request"],
-    uploadedAt: "2026-07-01T10:15:00Z",
-  },
-  {
-    id: "media_cta_001",
-    fileName: "final-cta-travel-flatlay.jpg",
-    type: "image",
-    url: "/final-cta-travel-flatlay.jpg",
-    sizeLabel: "1.8 MB",
-    usedBy: ["Final CTA"],
-    uploadedAt: "2026-07-01T10:30:00Z",
-  },
-];
+export const mediaSeeds: MediaAsset[] = buildMediaSeedsFromTravel();
 
-export const settingsSeed: SiteSettings = {
-  siteName: "MidEarth Travel",
-  primaryPhone: "+1 613 236 5226",
-  email: "info@midearthtravel.example",
-  officeAddress: "Ottawa, Ontario",
-};
+export const settingsSeed: SiteSettings = mapTravelSiteSettings();
 
 export const auditLogSeeds: AuditLogEntry[] = [
   {

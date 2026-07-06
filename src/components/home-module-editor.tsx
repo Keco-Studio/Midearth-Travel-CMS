@@ -1,3 +1,19 @@
+"use client";
+
+import {
+  ProForm,
+  ProFormDigit,
+  ProFormItem,
+  ProFormSelect,
+  ProFormSwitch,
+  ProFormText,
+  ProFormTextArea,
+} from "@ant-design/pro-components";
+import { App, Button, Col, Input, Space } from "antd";
+import { LinkOutlined } from "@ant-design/icons";
+import { useMemo } from "react";
+import { AssetPreview } from "@/components/asset-preview";
+import { FORBIDDEN_FIELD_KEYS } from "@/lib/content-rules";
 import { getModuleFieldViewModels } from "@/lib/module-editor";
 import type { ContentValue, FieldDefinition, HomeModuleRecord } from "@/types/cms";
 
@@ -7,141 +23,173 @@ type HomeModuleEditorProps = {
 };
 
 export function HomeModuleEditor({ module, onChange }: HomeModuleEditorProps) {
-  const fields = getModuleFieldViewModels(module);
+  const { message } = App.useApp();
+  const fields = useMemo(
+    () =>
+      getModuleFieldViewModels(module).filter(
+        (field) =>
+          !FORBIDDEN_FIELD_KEYS.includes(
+            field.definition.key as (typeof FORBIDDEN_FIELD_KEYS)[number],
+          ),
+      ),
+    [module],
+  );
 
   return (
-    <section className="editor-panel" aria-labelledby="module-editor-title">
-      <div className="editor-heading">
-        <div>
-          <p className="eyebrow">Fixed homepage module</p>
-          <h3 id="module-editor-title">{module.name}</h3>
-        </div>
-        <span className="version-pill">Published v{module.publishedVersion}</span>
-      </div>
-
-      <div className="field-grid">
-        {fields.map((field) => (
-          <FieldControl
-            errors={field.errors}
-            key={field.definition.key}
-            definition={field.definition}
-            value={field.value}
-            onChange={onChange}
-          />
-        ))}
-      </div>
-    </section>
+    <ProForm
+      key={module.id}
+      layout="vertical"
+      grid
+      rowProps={{ gutter: [24, 0] }}
+      colProps={{ xs: 24, lg: 12 }}
+      submitter={false}
+      initialValues={module.data}
+      onValuesChange={(changedValues) => {
+        const [key, value] = Object.entries(changedValues)[0] ?? [];
+        if (key) {
+          onChange(key, value as ContentValue);
+        }
+      }}
+    >
+      {fields.map((field) => (
+        <FieldControl
+          definition={field.definition}
+          errors={field.errors}
+          key={field.definition.key}
+          name={field.definition.key}
+          onSelectMedia={() => message.info("Media picker opened")}
+          value={field.value}
+        />
+      ))}
+    </ProForm>
   );
 }
 
 type FieldControlProps = {
   definition: FieldDefinition;
+  name: string;
   value: ContentValue | "";
   errors: string[];
-  onChange: (key: string, value: ContentValue) => void;
+  onSelectMedia: () => void;
 };
 
-function FieldControl({ definition, value, errors, onChange }: FieldControlProps) {
-  const inputId = `field-${definition.key}`;
-  const stringValue = typeof value === "string" || typeof value === "number" ? String(value) : "";
+function FieldControl({
+  definition,
+  name,
+  value,
+  errors,
+  onSelectMedia,
+}: FieldControlProps) {
+  const rules = [
+    ...(definition.required
+      ? [{ required: true, message: `${definition.label} is required.` }]
+      : []),
+    ...(definition.maxLength
+      ? [{ max: definition.maxLength, message: `${definition.label} is too long.` }]
+      : []),
+    ...(errors.length > 0 ? [{ message: errors[0] }] : []),
+  ];
 
-  return (
-    <label className="field-control" htmlFor={inputId}>
-      <span className="field-label">
-        {definition.label}
-        {definition.required ? <strong>Required</strong> : null}
-      </span>
-      {renderControl(definition, inputId, value, stringValue, onChange)}
-      {definition.helper ? <span className="field-helper">{definition.helper}</span> : null}
-      {definition.maxLength ? (
-        <span className="field-helper">
-          {stringValue.length}/{definition.maxLength} characters
-        </span>
-      ) : null}
-      {errors.map((error) => (
-        <span className="field-error" key={error}>
-          {error}
-        </span>
-      ))}
-    </label>
-  );
-}
+  const commonProps = {
+    name,
+    label: definition.label,
+    rules,
+    tooltip: definition.helper,
+    colProps: { xs: 24, lg: definition.type === "textarea" ? 24 : 12 },
+  };
 
-function renderControl(
-  definition: FieldDefinition,
-  inputId: string,
-  value: ContentValue | "",
-  stringValue: string,
-  onChange: (key: string, value: ContentValue) => void,
-) {
   if (definition.type === "textarea") {
     return (
-      <textarea
-        id={inputId}
-        maxLength={definition.maxLength}
-        onChange={(event) => onChange(definition.key, event.target.value)}
-        rows={5}
-        value={stringValue}
+      <ProFormTextArea
+        {...commonProps}
+        fieldProps={{
+          rows: 5,
+          maxLength: definition.maxLength,
+          showCount: Boolean(definition.maxLength),
+          style: { resize: "vertical" },
+        }}
       />
     );
   }
 
   if (definition.type === "toggle") {
     return (
-      <span className="toggle-row">
-        <input
-          checked={Boolean(value)}
-          id={inputId}
-          onChange={(event) => onChange(definition.key, event.target.checked)}
-          type="checkbox"
-        />
-        <span>{Boolean(value) ? "Visible" : "Hidden"}</span>
-      </span>
+      <ProFormSwitch
+        {...commonProps}
+        fieldProps={{
+          checkedChildren: "Visible",
+          unCheckedChildren: "Hidden",
+        }}
+      />
     );
   }
 
   if (definition.type === "select") {
     return (
-      <select
-        id={inputId}
-        onChange={(event) => onChange(definition.key, event.target.value)}
-        value={stringValue}
-      >
-        {(definition.options ?? []).map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
+      <ProFormSelect
+        {...commonProps}
+        options={(definition.options ?? []).map((option) => ({
+          label: option,
+          value: option,
+        }))}
+      />
     );
   }
 
+  if (definition.type === "number") {
+    return <ProFormDigit {...commonProps} />;
+  }
+
   if (definition.type === "readonly") {
-    return <input id={inputId} readOnly type="text" value={stringValue} />;
+    return (
+      <ProFormText
+        {...commonProps}
+        fieldProps={{ readOnly: true, value: String(value ?? "") }}
+      />
+    );
+  }
+
+  if (definition.type === "image") {
+    const { colProps, name, label, rules, tooltip } = commonProps;
+    const previewUrl = typeof value === "string" ? value : "";
+
+    return (
+      <Col {...colProps}>
+        <ProFormItem name={name} label={label} rules={rules} tooltip={tooltip}>
+          <Space direction="vertical" size={12} style={{ width: "100%" }}>
+            <Space.Compact block>
+              <Input maxLength={definition.maxLength} />
+              <Button type="default" onClick={onSelectMedia}>
+                Select Media
+              </Button>
+            </Space.Compact>
+            <AssetPreview alt={definition.label} url={previewUrl} />
+          </Space>
+        </ProFormItem>
+      </Col>
+    );
+  }
+
+  if (definition.type === "link") {
+    return (
+      <ProFormText
+        {...commonProps}
+        fieldProps={{
+          maxLength: definition.maxLength,
+          prefix: <LinkOutlined />,
+          placeholder: definition.key.toLowerCase().includes("phone") ? "tel:+1..." : "https://",
+        }}
+      />
+    );
   }
 
   return (
-    <div className={definition.type === "image" ? "asset-input-row" : undefined}>
-      <input
-        id={inputId}
-        maxLength={definition.maxLength}
-        onChange={(event) => onChange(definition.key, coerceInputValue(definition, event.target.value))}
-        type={definition.type === "number" ? "number" : "text"}
-        value={stringValue}
-      />
-      {definition.type === "image" ? (
-        <button className="ghost-button compact" type="button">
-          Select Media
-        </button>
-      ) : null}
-    </div>
+    <ProFormText
+      {...commonProps}
+      fieldProps={{
+        maxLength: definition.maxLength,
+        showCount: Boolean(definition.maxLength),
+      }}
+    />
   );
-}
-
-function coerceInputValue(definition: FieldDefinition, value: string): ContentValue {
-  if (definition.type === "number") {
-    return Number(value);
-  }
-
-  return value;
 }

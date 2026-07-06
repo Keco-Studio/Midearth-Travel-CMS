@@ -1,0 +1,56 @@
+import type { ThemeConfig } from "antd";
+
+export const midEarthTheme: ThemeConfig = {
+  token: {
+    colorPrimary: "#2f6f5e",
+    colorInfo: "#2f6f5e",
+    colorSuccess: "#2f6f5e",
+    colorWarning: "#b86b13",
+    colorError: "#b42318",
+    colorLink: "#2f6f5e",
+    colorText: "#12312b",
+    colorTextSecondary: "#4a4438",
+    colorTextTertiary: "#766f64",
+    colorBgLayout: "#f4f1ea",
+    colorBgContainer: "#ffffff",
+    colorBorder: "#e4ded1",
+    colorBorderSecondary: "#efe9dd",
+    borderRadius: 10,
+    borderRadiusSM: 6,
+    borderRadiusLG: 14,
+    fontFamily: `Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`,
+    fontSize: 14,
+    wireframe: false,
+  },
+  components: {
+    Layout: {
+      siderBg: "#12312b",
+      headerBg: "rgba(244,241,234,0.92)",
+      headerHeight: 60,
+      bodyBg: "#f4f1ea",
+    },
+    Menu: {
+      darkItemBg: "#12312b",
+      darkSubMenuItemBg: "#0f2a24",
+      darkItemColor: "#c9d3ce",
+      darkItemSelectedBg: "rgba(200,149,63,0.16)",
+      darkItemSelectedColor: "#fffaf1",
+      darkItemHoverBg: "rgba(255,255,255,0.06)",
+    },
+    Table: {
+      headerBg: "#f9f6ef",
+      headerColor: "#766f64",
+      rowHoverBg: "#fbf9f4",
+      borderColor: "#efe9dd",
+    },
+    Card: {
+      paddingLG: 24,
+    },
+    Button: {
+      fontWeight: 600,
+      primaryShadow: "none",
+    },
+  },
+};
+
+export const brandGold = "#c8953f";

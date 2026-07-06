@@ -1,10 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { PageContainer, ProLayout } from "@ant-design/pro-components";
+import { App, Button, Space, Tag } from "antd";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { AuditLogPanel } from "@/components/audit-log-panel";
 import { HomeModuleEditor } from "@/components/home-module-editor";
 import { MediaLibrary } from "@/components/media-library";
 import { SettingsPanel } from "@/components/settings-panel";
+import { HomeModuleMenuItem, MenuBrandHeader, menuBrandMarkStyle } from "@/components/cms-menu-items";
+import { StatusTag } from "@/components/status-tag";
 import { ToursWorkspace } from "@/components/tours-workspace";
 import { auditLogSeeds, mediaSeeds, settingsSeed, tourSeeds } from "@/data/cms-seed";
 import {
@@ -13,172 +18,228 @@ import {
   getWorkspaceTitle,
   saveDraft,
   selectHomeModule,
-  toggleWorkspaceExpansion,
+  selectWorkspace,
   updateActiveModuleField,
+  type AdminState,
   type Workspace,
 } from "@/lib/admin-state";
-import { getSidebarNavigation } from "@/lib/sidebar-navigation";
-import type { ContentStatus, HomeModuleId } from "@/types/cms";
+import {
+  getPathFromAdminState,
+  layoutRouteConfig,
+  parseLayoutPath,
+} from "@/lib/layout-routes";
+import { brandGold } from "@/theme/mid-earth-theme";
+import type { HomeModuleId } from "@/types/cms";
 
 export function AdminShell() {
-  const [state, setState] = useState(createInitialAdminState);
+  const { message } = App.useApp();
+  const [mounted, setMounted] = useState(false);
+  const [state, setState] = useState<AdminState>(createInitialAdminState);
   const activeModule = getActiveModule(state);
-  const title = getWorkspaceTitle(state);
-  const statusLabel = formatStatus(activeModule.status);
-  const selectedModuleName = useMemo(() => activeModule.name, [activeModule.name]);
-  const sidebarNavigation = useMemo(
-    () => getSidebarNavigation(state.expandedWorkspace),
-    [state.expandedWorkspace],
+  const pathname = getPathFromAdminState(state.workspace, state.selectedHomeModuleId);
+  const pageTitle =
+    state.workspace === "home" ? activeModule.name : getWorkspaceTitle(state);
+
+  const [openKeys, setOpenKeys] = useState<string[]>(["/home"]);
+
+  const homeModuleStatusMap = useMemo(
+    () => new Map(state.homeModules.map((module) => [module.id, module.status])),
+    [state.homeModules],
   );
 
-  function handleWorkspaceSelect(workspace: Workspace) {
-    setState((current) => toggleWorkspaceExpansion(current, workspace));
-  }
+  function handleMenuClick(path: string) {
+    const parsed = parseLayoutPath(path);
 
-  function handleModuleSelect(moduleId: HomeModuleId) {
-    setState((current) => selectHomeModule(current, moduleId));
+    if (parsed.workspace === "home" && parsed.moduleId) {
+      setOpenKeys((keys) => (keys.includes("/home") ? keys : [...keys, "/home"]));
+      setState((current) => selectHomeModule(current, parsed.moduleId as HomeModuleId));
+      return;
+    }
+
+    if (parsed.workspace === "home") {
+      setOpenKeys((keys) => (keys.includes("/home") ? keys : [...keys, "/home"]));
+    }
+
+    setState((current) => selectWorkspace(current, parsed.workspace));
   }
 
   function handleSaveDraft() {
     setState((current) => saveDraft(current));
+    message.success("Draft saved");
   }
 
-  function handleModuleFieldChange(key: string, value: (typeof activeModule.data)[string]) {
-    setState((current) => updateActiveModuleField(current, key, value));
+  function handlePublish() {
+    message.success("Module published");
+  }
+
+  function handlePreviewDraft() {
+    message.info("Preview draft opened");
+  }
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div
+        aria-busy="true"
+        aria-label="Loading CMS workspace"
+        style={{ minHeight: "100vh", background: "#f4f1ea" }}
+      />
+    );
   }
 
   return (
-    <div className="admin-shell">
-      <aside className="sidebar" aria-label="Admin navigation">
-        <div className="brand-block">
-          <span className="brand-mark">MT</span>
-          <div>
-            <p className="brand-kicker">MidEarth Travel</p>
-            <h1>Midearth CMS</h1>
-          </div>
-        </div>
+    <ProLayout
+      title="Midearth CMS"
+      navTheme="realDark"
+      logo={<div style={menuBrandMarkStyle}>MT</div>}
+      layout="side"
+      fixSiderbar
+      fixedHeader
+      siderWidth={256}
+      route={layoutRouteConfig}
+      location={{ pathname }}
+      menu={{
+        type: "group",
+        defaultOpenAll: false,
+      }}
+      menuProps={{
+        openKeys,
+        onOpenChange: (keys) => setOpenKeys(keys),
+        onClick: ({ key }) => handleMenuClick(String(key)),
+      }}
+      menuItemRender={(item, dom) => {
+        const moduleMatch = item.path?.match(/^\/home\/(.+)$/);
+        const moduleId = moduleMatch?.[1] as HomeModuleId | undefined;
+        const moduleIndex = moduleId
+          ? state.homeModules.findIndex((entry) => entry.id === moduleId) + 1
+          : 0;
 
-        <nav className="sidebar-nav" aria-label="Workspaces">
-          {sidebarNavigation.map((group) => (
-            <div className="nav-group" key={group.label}>
-              <div className="nav-group-label">{group.label}</div>
-              {group.items.map((item) => (
-                <div className="nav-tree-item" key={item.id}>
-                  <button
-                    className={item.id === state.workspace ? "nav-item active" : "nav-item"}
-                    aria-expanded={item.id === "home" ? state.expandedWorkspace === "home" : undefined}
-                    onClick={() => handleWorkspaceSelect(item.id)}
-                    type="button"
-                  >
-                    <span className="nav-item-title">
-                      <span>{item.label}</span>
-                      {item.id === "home" ? (
-                        <span aria-hidden="true" className="nav-disclosure">
-                          {state.expandedWorkspace === "home" ? "Close" : "Open"}
-                        </span>
-                      ) : null}
-                    </span>
-                    <small>{item.eyebrow}</small>
-                  </button>
+        if (moduleId && moduleIndex > 0 && item.path) {
+          return (
+            <HomeModuleMenuItem
+              label={String(item.name ?? "")}
+              moduleIndex={moduleIndex}
+              path={item.path}
+              status={homeModuleStatusMap.get(moduleId)}
+              onNavigate={handleMenuClick}
+            />
+          );
+        }
 
-                  {item.children.length > 0 ? (
-                    <div className="module-list" aria-label="Homepage modules">
-                      {item.children.map((child, childIndex) => {
-                        const homeModule = state.homeModules.find((entry) => entry.id === child.id);
-
-                        if (!homeModule) {
-                          return null;
-                        }
-
-                        return (
-                          <button
-                            className={
-                              homeModule.id === state.selectedHomeModuleId
-                                ? "module-item active"
-                                : "module-item"
-                            }
-                            key={child.id}
-                            onClick={() => handleModuleSelect(child.id)}
-                            type="button"
-                          >
-                            <span className="module-index">{childIndex + 1}</span>
-                            <span className="module-copy">
-                              <strong>{child.label}</strong>
-                              <small>{formatStatus(homeModule.status)}</small>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          ))}
-        </nav>
-      </aside>
-
-      <section className="workspace">
-        <header className="topbar">
-          <div>
-            <p className="breadcrumb">
-              {title} / {state.workspace === "home" ? selectedModuleName : "Workspace"}
-            </p>
-            <h2>{state.workspace === "home" ? selectedModuleName : title}</h2>
-          </div>
-          {state.workspace === "home" ? (
-            <div className="actions">
-              {state.hasUnsavedChanges ? <span className="status-badge draft">Unsaved</span> : null}
-              <span className={`status-badge ${activeModule.status}`}>{statusLabel}</span>
-              <button className="ghost-button" type="button">
-                Preview Draft
-              </button>
-              <button className="secondary-button" onClick={handleSaveDraft} type="button">
-                Save Draft
-              </button>
-              <button
-                className="primary-button"
-                disabled={activeModule.status !== "draft"}
-                type="button"
-              >
-                Publish
-              </button>
-            </div>
-          ) : (
-            <div className="actions">
-              <span className="status-badge published">Workspace</span>
-            </div>
-          )}
-        </header>
-
-        <main className="workspace-content">
-          {renderWorkspace(state.workspace, activeModule, handleModuleFieldChange)}
-        </main>
-      </section>
-    </div>
+        return (
+          <Link
+            href={item.path ?? "#"}
+            onClick={(event) => {
+              event.preventDefault();
+              if (item.path) {
+                handleMenuClick(item.path);
+              }
+            }}
+            style={{ color: "inherit" }}
+          >
+            {dom}
+          </Link>
+        );
+      }}
+      menuHeaderRender={() => <MenuBrandHeader />}
+      token={{
+        header: {
+          heightLayoutHeader: 60,
+        },
+      }}
+      contentStyle={{ padding: 0 }}
+    >
+      <PageContainer
+        title={pageTitle}
+        subTitle={
+          state.workspace === "home" ? "Fixed homepage module" : getWorkspaceTitle(state)
+        }
+        extra={renderPageActions(state, activeModule, {
+          onPreviewDraft: handlePreviewDraft,
+          onSaveDraft: handleSaveDraft,
+          onPublish: handlePublish,
+        })}
+        tags={renderPageTags(state, activeModule)}
+        breadcrumb={{
+          items: [
+            { title: getWorkspaceTitle(state) },
+            { title: pageTitle },
+          ],
+        }}
+      >
+        {renderWorkspace(state.workspace, activeModule, (key, value) => {
+          setState((current) => updateActiveModuleField(current, key, value));
+        })}
+      </PageContainer>
+    </ProLayout>
   );
 }
 
-function formatStatus(status: ContentStatus): string {
-  const labels: Record<ContentStatus, string> = {
-    published: "Published",
-    draft: "Draft",
-    unpublished: "Unpublished",
-  };
+function renderPageTags(
+  state: AdminState,
+  activeModule: ReturnType<typeof getActiveModule>,
+) {
+  if (state.workspace !== "home") {
+    return undefined;
+  }
 
-  return labels[status];
+  const tags = [
+    <StatusTag key="status" status={activeModule.status} />,
+    <Tag key="published" color={brandGold} style={{ color: "#12312b" }}>
+      Published v{activeModule.publishedVersion}
+    </Tag>,
+  ];
+
+  if (activeModule.draftVersion) {
+    tags.push(
+      <Tag key="draft" color="warning">
+        Draft v{activeModule.draftVersion}
+      </Tag>,
+    );
+  }
+
+  if (state.hasUnsavedChanges) {
+    tags.push(
+      <Tag key="unsaved" color="warning">
+        Unsaved changes
+      </Tag>,
+    );
+  }
+
+  return tags;
 }
 
-function getWorkspaceDescription(workspace: Workspace): string {
-  const descriptions: Record<Workspace, string> = {
-    home: "Edit fixed homepage modules without changing layout.",
-    tours: "Manage tour records used by listing, detail, and featured tour slots.",
-    media: "Upload, search, and select images or QR codes.",
-    settings: "Manage site name, contact details, and global content.",
-    audit: "Review recent saves, publishes, uploads, and rollbacks.",
-  };
+function renderPageActions(
+  state: AdminState,
+  activeModule: ReturnType<typeof getActiveModule>,
+  handlers: {
+    onPreviewDraft: () => void;
+    onSaveDraft: () => void;
+    onPublish: () => void;
+  },
+) {
+  if (state.workspace === "home") {
+    return (
+      <Space wrap>
+        <Button type="text" onClick={handlers.onPreviewDraft}>
+          Preview Draft
+        </Button>
+        <Button onClick={handlers.onSaveDraft}>Save Draft</Button>
+        <Button
+          type="primary"
+          disabled={state.hasUnsavedChanges || activeModule.status === "published"}
+          onClick={handlers.onPublish}
+        >
+          Publish
+        </Button>
+      </Space>
+    );
+  }
 
-  return descriptions[workspace];
+  return null;
 }
 
 function renderWorkspace(
@@ -206,11 +267,5 @@ function renderWorkspace(
     return <AuditLogPanel entries={auditLogSeeds} />;
   }
 
-  return (
-    <section className="intro-panel">
-      <p className="eyebrow">Workspace</p>
-      <h3>Workspace</h3>
-      <p>{getWorkspaceDescription(workspace)}</p>
-    </section>
-  );
+  return null;
 }

@@ -33,6 +33,11 @@ body {
   box-shadow: inset 2px 0 0 #c8953f;
 }
 
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-item:not(.ant-menu-item-selected):hover,
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-submenu-title:hover {
+  color: #fffaf1;
+}
+
 .ant-pro-page-container-children-content {
   padding-block: 0;
 }

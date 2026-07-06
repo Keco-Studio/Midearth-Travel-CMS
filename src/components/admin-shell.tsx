@@ -28,7 +28,7 @@ import {
   layoutRouteConfig,
   parseLayoutPath,
 } from "@/lib/layout-routes";
-import { brandGold } from "@/theme/mid-earth-theme";
+import { brandGold, proLayoutToken } from "@/theme/mid-earth-theme";
 import type { HomeModuleId } from "@/types/cms";
 
 export function AdminShell() {
@@ -145,11 +145,7 @@ export function AdminShell() {
         );
       }}
       menuHeaderRender={() => <MenuBrandHeader />}
-      token={{
-        header: {
-          heightLayoutHeader: 60,
-        },
-      }}
+      token={proLayoutToken}
       contentStyle={{ padding: 0 }}
     >
       <PageContainer

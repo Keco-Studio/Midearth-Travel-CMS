@@ -36,6 +36,7 @@ export const midEarthTheme: ThemeConfig = {
       darkItemSelectedBg: "rgba(200,149,63,0.16)",
       darkItemSelectedColor: "#fffaf1",
       darkItemHoverBg: "rgba(255,255,255,0.06)",
+      darkItemHoverColor: "#fffaf1",
     },
     Table: {
       headerBg: "#f9f6ef",
@@ -54,3 +55,19 @@ export const midEarthTheme: ThemeConfig = {
 };
 
 export const brandGold = "#c8953f";
+export const brandCream = "#fffaf1";
+export const brandSiderText = "#c9d3ce";
+
+/** ProLayout sider tokens — hover text must stay light on the dark #12312b background. */
+export const proLayoutToken = {
+  header: {
+    heightLayoutHeader: 60,
+  },
+  sider: {
+    colorTextMenu: brandSiderText,
+    colorTextMenuItemHover: brandCream,
+    colorTextMenuSelected: brandCream,
+    colorTextMenuTitle: brandCream,
+    colorTextMenuSecondary: brandSiderText,
+  },
+} as const;

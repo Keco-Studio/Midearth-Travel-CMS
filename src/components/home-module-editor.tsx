@@ -12,6 +12,7 @@ import {
 import { App, Button, Col, Input, Space } from "antd";
 import { LinkOutlined } from "@ant-design/icons";
 import { useMemo } from "react";
+import { AssetPreview } from "@/components/asset-preview";
 import { FORBIDDEN_FIELD_KEYS } from "@/lib/content-rules";
 import { getModuleFieldViewModels } from "@/lib/module-editor";
 import type { ContentValue, FieldDefinition, HomeModuleRecord } from "@/types/cms";
@@ -150,16 +151,20 @@ function FieldControl({
 
   if (definition.type === "image") {
     const { colProps, name, label, rules, tooltip } = commonProps;
+    const previewUrl = typeof value === "string" ? value : "";
 
     return (
       <Col {...colProps}>
         <ProFormItem name={name} label={label} rules={rules} tooltip={tooltip}>
-          <Space.Compact block>
-            <Input maxLength={definition.maxLength} />
-            <Button type="default" onClick={onSelectMedia}>
-              Select Media
-            </Button>
-          </Space.Compact>
+          <Space direction="vertical" size={12} style={{ width: "100%" }}>
+            <Space.Compact block>
+              <Input maxLength={definition.maxLength} />
+              <Button type="default" onClick={onSelectMedia}>
+                Select Media
+              </Button>
+            </Space.Compact>
+            <AssetPreview alt={definition.label} url={previewUrl} />
+          </Space>
         </ProFormItem>
       </Col>
     );

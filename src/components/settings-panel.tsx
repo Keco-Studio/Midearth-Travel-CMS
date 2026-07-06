@@ -29,13 +29,13 @@ export function SettingsPanel({ settings }: SettingsPanelProps) {
 
   const initialValues: SettingsFormValues = {
     siteName: settings.siteName,
-    tagline: "Your one-stop travel solution",
+    tagline: "Travel · Ottawa",
     primaryPhoneLabel: settings.primaryPhone,
     primaryPhoneHref: "tel:+16132365226",
     secondaryPhoneLabel: "613-236-2323",
     secondaryPhoneHref: "tel:+16132362323",
     emailLabel: settings.email,
-    emailHref: "mailto:info@midearth.ca",
+    emailHref: `mailto:${settings.email}`,
     officeAddress: settings.officeAddress,
   };
 

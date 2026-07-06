@@ -70,9 +70,11 @@ test("selects fixed homepage modules without changing registry order", () => {
 
 test("saving a draft marks the active module as draft and increments draft version", () => {
   const state = createInitialAdminState();
+  const initialModule = getActiveModule(state);
   const nextState = saveDraft(state);
   const activeModule = getActiveModule(nextState);
+  const expectedDraftVersion = (initialModule.draftVersion ?? initialModule.publishedVersion) + 1;
 
   assert.equal(activeModule.status, "draft");
-  assert.equal(activeModule.draftVersion, 8);
+  assert.equal(activeModule.draftVersion, expectedDraftVersion);
 });

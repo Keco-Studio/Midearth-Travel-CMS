@@ -12,13 +12,14 @@ test("places homepage modules under Homepage Content instead of beside primary i
   assert.ok(contentGroup);
   assert.deepEqual(
     contentGroup.items.map((item) => item.label),
-    ["Homepage Content", "Tour Library", "Media Library"],
+    ["Homepage Content", "Tour Library", "Bookings", "Media Library"],
   );
 
   const homepageItem = contentGroup.items[0];
   assert.equal(homepageItem.children.length, 10);
   assert.equal(contentGroup.items[1].children.length, 0);
   assert.equal(contentGroup.items[2].children.length, 0);
+  assert.equal(contentGroup.items[3].children.length, 0);
 });
 
 test("only shows homepage module children while home workspace is selected", () => {
@@ -33,7 +34,7 @@ test("keeps system items separate from content items", () => {
   assert.ok(systemGroup);
   assert.deepEqual(
     systemGroup.items.map((item) => item.label),
-    ["Global Settings", "Audit Log"],
+    ["Global Settings"],
   );
   assert.ok(systemGroup.items.every((item) => item.children.length === 0));
 });

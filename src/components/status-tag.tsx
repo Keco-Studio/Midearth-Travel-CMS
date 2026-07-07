@@ -16,16 +16,16 @@ const statusLabels: Record<ContentStatus, string> = {
   unpublished: "Unpublished",
 };
 
-const statusColors: Record<ContentStatus, "success" | "warning" | "default"> = {
+const badgeStatus: Record<ContentStatus, "success" | "warning" | "default"> = {
   published: "success",
   draft: "warning",
   unpublished: "default",
 };
 
-const badgeStatus: Record<ContentStatus, "success" | "warning" | "default"> = {
-  published: "success",
-  draft: "warning",
-  unpublished: "default",
+const statusTagClassNames: Record<ContentStatus, string> = {
+  published: "cms-status-tag cms-status-tag--published",
+  draft: "cms-status-tag cms-status-tag--draft",
+  unpublished: "cms-status-tag cms-status-tag--unpublished",
 };
 
 export function StatusTag({ status, variant = "tag" }: StatusTagProps) {
@@ -33,5 +33,9 @@ export function StatusTag({ status, variant = "tag" }: StatusTagProps) {
     return <Badge status={badgeStatus[status]} />;
   }
 
-  return <Tag color={statusColors[status]}>{statusLabels[status]}</Tag>;
+  return (
+    <Tag bordered className={statusTagClassNames[status]}>
+      {statusLabels[status]}
+    </Tag>
+  );
 }

@@ -1,6 +1,8 @@
-import type { AuditLogEntry, ContentStatus, MediaAsset, TourRecord } from "../types/cms.ts";
+import type { BookingRecord, ContentStatus, MediaAsset, TourRecord } from "../types/cms.ts";
 
 export type TourStatusCounts = Record<ContentStatus, number>;
+
+export type BookingStatusCounts = Record<BookingRecord["status"], number>;
 
 export type MediaUsageState = {
   label: string;
@@ -21,6 +23,22 @@ export function getTourStatusCounts(tours: TourRecord[]): TourStatusCounts {
   );
 }
 
+export function getBookingStatusCounts(bookings: BookingRecord[]): BookingStatusCounts {
+  return bookings.reduce<BookingStatusCounts>(
+    (counts, booking) => {
+      counts[booking.status] += 1;
+      return counts;
+    },
+    {
+      new: 0,
+      contacted: 0,
+      confirmed: 0,
+      cancelled: 0,
+      completed: 0,
+    },
+  );
+}
+
 export function getMediaUsageState(asset: MediaAsset): MediaUsageState {
   if (asset.usedBy.length === 0) {
     return {
@@ -33,15 +51,4 @@ export function getMediaUsageState(asset: MediaAsset): MediaUsageState {
     label: `Used in ${asset.usedBy.length} ${asset.usedBy.length === 1 ? "place" : "places"}`,
     canDelete: false,
   };
-}
-
-export function getAuditActionLabel(entry: Pick<AuditLogEntry, "action">): string {
-  const labels: Record<AuditLogEntry["action"], string> = {
-    save_draft: "Saved draft",
-    publish: "Published",
-    rollback: "Rolled back",
-    upload: "Uploaded media",
-  };
-
-  return labels[entry.action];
 }

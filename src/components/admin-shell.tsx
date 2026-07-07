@@ -4,14 +4,14 @@ import { PageContainer, ProLayout } from "@ant-design/pro-components";
 import { App, Button, Space, Tag } from "antd";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { AuditLogPanel } from "@/components/audit-log-panel";
+import { BookingsWorkspace } from "@/components/bookings-workspace";
 import { HomeModuleEditor } from "@/components/home-module-editor";
 import { MediaLibrary } from "@/components/media-library";
 import { SettingsPanel } from "@/components/settings-panel";
 import { HomeModuleMenuItem, MenuBrandHeader, menuBrandMarkStyle } from "@/components/cms-menu-items";
 import { StatusTag } from "@/components/status-tag";
 import { ToursWorkspace } from "@/components/tours-workspace";
-import { auditLogSeeds, mediaSeeds, settingsSeed, tourSeeds } from "@/data/cms-seed";
+import { bookingSeeds, mediaSeeds, settingsSeed, tourSeeds } from "@/data/cms-seed";
 import {
   createInitialAdminState,
   getActiveModule,
@@ -28,7 +28,7 @@ import {
   layoutRouteConfig,
   parseLayoutPath,
 } from "@/lib/layout-routes";
-import { brandGold, proLayoutToken } from "@/theme/mid-earth-theme";
+import { proLayoutToken } from "@/theme/mid-earth-theme";
 import type { HomeModuleId } from "@/types/cms";
 
 export function AdminShell() {
@@ -184,14 +184,14 @@ function renderPageTags(
 
   const tags = [
     <StatusTag key="status" status={activeModule.status} />,
-    <Tag key="published" color={brandGold} style={{ color: "#12312b" }}>
+    <Tag key="published" bordered={false} className="cms-version-tag">
       Published v{activeModule.publishedVersion}
     </Tag>,
   ];
 
   if (activeModule.draftVersion) {
     tags.push(
-      <Tag key="draft" color="warning">
+      <Tag key="draft" bordered className="cms-status-tag cms-status-tag--draft">
         Draft v{activeModule.draftVersion}
       </Tag>,
     );
@@ -199,7 +199,7 @@ function renderPageTags(
 
   if (state.hasUnsavedChanges) {
     tags.push(
-      <Tag key="unsaved" color="warning">
+      <Tag key="unsaved" bordered className="cms-status-tag cms-status-tag--draft">
         Unsaved changes
       </Tag>,
     );
@@ -251,16 +251,16 @@ function renderWorkspace(
     return <ToursWorkspace tours={tourSeeds} />;
   }
 
+  if (workspace === "bookings") {
+    return <BookingsWorkspace bookings={bookingSeeds} />;
+  }
+
   if (workspace === "media") {
     return <MediaLibrary assets={mediaSeeds} />;
   }
 
   if (workspace === "settings") {
     return <SettingsPanel settings={settingsSeed} />;
-  }
-
-  if (workspace === "audit") {
-    return <AuditLogPanel entries={auditLogSeeds} />;
   }
 
   return null;

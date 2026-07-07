@@ -12,10 +12,10 @@ type ToursWorkspaceProps = {
   tours: TourRecord[];
 };
 
-const tourTypeColors: Record<TourRecord["tourType"], string> = {
-  "Bus Tour": "blue",
-  "Group Tour": "purple",
-  "Sun Destinations": "gold",
+const tourTypeTagClassNames: Record<TourRecord["tourType"], string> = {
+  "Bus Tour": "cms-tour-type-tag cms-tour-type-tag--bus",
+  "Group Tour": "cms-tour-type-tag cms-tour-type-tag--group",
+  "Sun Destinations": "cms-tour-type-tag cms-tour-type-tag--sun",
 };
 
 export function ToursWorkspace({ tours }: ToursWorkspaceProps) {
@@ -34,7 +34,10 @@ export function ToursWorkspace({ tours }: ToursWorkspaceProps) {
       title: "Title",
       dataIndex: "title",
       render: (_, record) => (
-        <Typography.Link onClick={() => setSelectedSlug(record.slug)}>
+        <Typography.Link
+          className="cms-table-title-link"
+          onClick={() => setSelectedSlug(record.slug)}
+        >
           {record.title}
         </Typography.Link>
       ),
@@ -55,7 +58,11 @@ export function ToursWorkspace({ tours }: ToursWorkspaceProps) {
     {
       title: "Type",
       dataIndex: "tourType",
-      render: (_, record) => <Tag color={tourTypeColors[record.tourType]}>{record.tourType}</Tag>,
+      render: (_, record) => (
+        <Tag bordered className={tourTypeTagClassNames[record.tourType]}>
+          {record.tourType}
+        </Tag>
+      ),
     },
     {
       title: "Status",
@@ -104,6 +111,7 @@ export function ToursWorkspace({ tours }: ToursWorkspaceProps) {
               <Button
                 key="new-tour"
                 type="primary"
+                className="cms-primary-action"
                 onClick={() => message.success("New tour form opened")}
               >
                 New Tour
@@ -119,7 +127,11 @@ export function ToursWorkspace({ tours }: ToursWorkspaceProps) {
             locale={{
               emptyText: (
                 <Empty description="No tours yet">
-                  <Button type="primary" onClick={() => message.success("New tour form opened")}>
+                  <Button
+                    type="primary"
+                    className="cms-primary-action"
+                    onClick={() => message.success("New tour form opened")}
+                  >
                     New Tour
                   </Button>
                 </Empty>
@@ -138,7 +150,11 @@ export function ToursWorkspace({ tours }: ToursWorkspaceProps) {
                   { title: "Code", dataIndex: "slug", render: () => selectedTour.slug },
                   { title: "Region", dataIndex: "region" },
                   { title: "Duration", dataIndex: "duration" },
-                  { title: "Tour type", dataIndex: "tourType" },
+                  { title: "Tour type", dataIndex: "tourType", render: () => (
+                    <Tag bordered className={tourTypeTagClassNames[selectedTour.tourType]}>
+                      {selectedTour.tourType}
+                    </Tag>
+                  ) },
                   {
                     title: "Status",
                     dataIndex: "status",

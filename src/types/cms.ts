@@ -80,10 +80,24 @@ export type SiteSettings = {
   officeAddress: string;
 };
 
-export type AuditLogEntry = {
+export type BookingStatus = "new" | "contacted" | "confirmed" | "cancelled" | "completed";
+
+export type BookingSource = "tour_email" | "phone" | "quote_request" | "manual";
+
+export type BookingRecord = {
   id: string;
-  operator: string;
-  action: "save_draft" | "publish" | "rollback" | "upload";
-  target: string;
+  reference: string;
+  status: BookingStatus;
+  source: BookingSource;
+  tourSlug?: string;
+  tourTitle?: string;
+  tourCode?: string;
+  customerName: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  departureDate?: string;
+  partySize?: number;
+  notes?: string;
   createdAt: string;
+  updatedAt: string;
 };

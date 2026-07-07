@@ -37,6 +37,12 @@ export function getSidebarNavigation(expandedWorkspace: Workspace | null): Sideb
           children: [],
         },
         {
+          id: "bookings",
+          label: "Bookings",
+          eyebrow: "Customer requests",
+          children: [],
+        },
+        {
           id: "media",
           label: "Media Library",
           eyebrow: "Images and QR",
@@ -51,12 +57,6 @@ export function getSidebarNavigation(expandedWorkspace: Workspace | null): Sideb
           id: "settings",
           label: "Global Settings",
           eyebrow: "Site basics",
-          children: [],
-        },
-        {
-          id: "audit",
-          label: "Audit Log",
-          eyebrow: "Recent changes",
           children: [],
         },
       ],

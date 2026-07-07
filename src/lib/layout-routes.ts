@@ -35,6 +35,11 @@ export const layoutRouteConfig: { routes: LayoutRoute[] } = {
           workspace: "tours",
         },
         {
+          path: "/bookings",
+          name: "Bookings",
+          workspace: "bookings",
+        },
+        {
           path: "/media",
           name: "Media Library",
           workspace: "media",
@@ -49,11 +54,6 @@ export const layoutRouteConfig: { routes: LayoutRoute[] } = {
           path: "/settings",
           name: "Global Settings",
           workspace: "settings",
-        },
-        {
-          path: "/audit",
-          name: "Audit Log",
-          workspace: "audit",
         },
       ],
     },
@@ -85,7 +85,7 @@ export function parseLayoutPath(pathname: string): {
   }
 
   const workspace = pathname.replace("/", "") as Workspace;
-  if (workspace === "tours" || workspace === "media" || workspace === "settings" || workspace === "audit") {
+  if (workspace === "tours" || workspace === "bookings" || workspace === "media" || workspace === "settings") {
     return { workspace };
   }
 

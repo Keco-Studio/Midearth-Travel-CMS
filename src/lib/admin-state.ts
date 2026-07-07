@@ -1,7 +1,7 @@
 import { homeModuleSeeds } from "../data/cms-seed.ts";
 import type { HomeModuleId, HomeModuleRecord } from "../types/cms.ts";
 
-export type Workspace = "home" | "tours" | "media" | "settings" | "audit";
+export type Workspace = "home" | "tours" | "bookings" | "media" | "settings";
 
 export type AdminState = {
   workspace: Workspace;
@@ -14,9 +14,9 @@ export type AdminState = {
 const workspaceTitles: Record<Workspace, string> = {
   home: "Homepage Content",
   tours: "Tour Library",
+  bookings: "Bookings",
   media: "Media Library",
   settings: "Global Settings",
-  audit: "Audit Log",
 };
 
 const expandableWorkspaces = new Set<Workspace>(["home"]);

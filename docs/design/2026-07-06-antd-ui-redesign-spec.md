@@ -162,9 +162,9 @@ components: {
 | **Content** | Homepage Content | `/home` | 有子菜单，展开显示 10 个固定模块 |
 | | ├ Navigation / Hero / Featured Tours / Destination Categories / Explore By Month / Travel Services / Testimonials / Final CTA / Quote Request / Footer | `/home/:moduleId` | 顺序**固定**，来自 `HOME_MODULES`，不可增删排序 |
 | | Tour Library | `/tours` | |
+| | Bookings | `/bookings` | UI-only mock list for customer booking requests |
 | | Media Library | `/media` | |
 | **System** | Global Settings | `/settings` | |
-| | Audit Log | `/audit` | |
 
 - 分组标题 `Content` / `System` 用 Menu 的 `type: "group"` 或 ProLayout `route` 的分组能力。
 - Homepage 子项前缀显示序号徽标（`1`–`10`，金色 `#c8953f` 淡底小方块）+ 模块名 + 状态点（见 §4 状态色）。
@@ -265,6 +265,17 @@ components: {
 - **右侧详情**：选中行显示 `ProDescriptions`，字段对齐权威 tour 模型（§9 表 A）：Code / Region / Duration / Tour type / Departure city / Departures / Tags / Hot sale / Updated。未选中显示 `Empty` 引导「Select a tour to see details」。**不再硬编码 `tours[0]`**——默认无选中。
 - **新建/编辑行程表单**（`New Tour` / 行内编辑触发，本次给出表单骨架即可）：字段与校验完整对齐权威规范 §6，见 §9 表 A。`itinerary` / `fares` / `policies` / `gallery` 等数组字段用 `ProFormList` 承载。
 - 空表格：ProTable `locale.emptyText` = `Empty` + `New Tour` 按钮。
+
+### 5.2.1 Bookings（`bookings-workspace.tsx`）
+
+**阶段**：UI + seed only。公网站当前预订为 `mailto:` / `tel:` 联系式，无结构化订单 API；后台先提供运营查看入口，后续对接 Admin API。
+
+- **入口**：Content 分组，`/bookings`，与 Tour Library 并列。
+- **顶部统计**：4 个 `Statistic` 卡（New / Contacted / Confirmed / Completed），数据来自 `getBookingStatusCounts`。
+- **ProTable 列**（对齐 `BookingRecord`）：Reference / Customer / Tour / Source / Status / Created。
+- **右侧详情**：`ProDescriptions` 展示客户、行程、出发日期、人数、备注等。
+- **主操作**：`Mark contacted` 使用品牌金色 primary（对齐公网站 Final CTA「Start a booking」按钮 `#c8953f`）。
+- **来源枚举**：`tour_email` | `phone` | `quote_request` | `manual`，对应公网站 tour 详情邮件、电话 CTA、Quote Request 模块。
 
 ### 5.3 Media Library（替换 `media-library.tsx`）
 

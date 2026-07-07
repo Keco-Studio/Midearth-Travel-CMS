@@ -138,3 +138,195 @@ body {
   text-transform: uppercase;
   padding-inline: 16px;
 }
+
+/*
+ * Content / System headers in ProLayout group mode.
+ * Actual DOM: .ant-pro-base-menu-inline-group > .ant-menu-item-group-title
+ * ProLayout injects colorTextLabel (#12312b) on dark sider — override here.
+ */
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-pro-base-menu-inline-group > .ant-menu-item-group-title,
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-pro-base-menu-inline-group .ant-pro-base-menu-inline-group-item-title,
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-pro-base-menu-inline-group .ant-pro-base-menu-inline-item-text {
+  color: rgba(255, 250, 241, 0.78) !important;
+  opacity: 1 !important;
+}
+
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-pro-base-menu-inline-group .ant-pro-base-menu-inline-group-item-title {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-pro-base-menu-inline-group > .ant-menu-item-group-title {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding-block: 10px 6px !important;
+  padding-inline: 16px !important;
+  height: auto !important;
+  min-height: unset !important;
+  line-height: 1.4 !important;
+  cursor: default;
+}
+
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-pro-base-menu-inline-divider {
+  margin-block: 8px 6px !important;
+  border-color: rgba(255, 250, 241, 0.12) !important;
+}
+
+/* Sidebar collapse toggle — ProLayout default uses 25% opacity text */
+.ant-pro-layout .ant-pro-sider-collapsed-button {
+  width: 28px !important;
+  height: 28px !important;
+  inset-block-start: 20px !important;
+  inset-inline-end: -14px !important;
+  color: #12312b !important;
+  background-color: #fffaf1 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+}
+
+.ant-pro-layout .ant-pro-sider-collapsed-button:hover {
+  color: #c8953f !important;
+  background-color: #fffaf1 !important;
+}
+
+/* Submenu expand arrow */
+.ant-pro-layout .ant-layout-sider .ant-menu-submenu-arrow {
+  color: #c9d3ce !important;
+  opacity: 1;
+}
+
+.ant-pro-layout .ant-layout-sider .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-submenu-arrow {
+  color: #c8953f !important;
+}
+
+/* Page header status tags */
+.cms-status-tag {
+  margin-inline-end: 0;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.cms-status-tag--published {
+  color: #1f5a4c !important;
+  background: #e4f0ec !important;
+  border-color: rgba(47, 111, 94, 0.35) !important;
+}
+
+.cms-status-tag--draft {
+  color: #8a4f0a !important;
+  background: #faeede !important;
+  border-color: rgba(184, 107, 19, 0.35) !important;
+}
+
+.cms-status-tag--unpublished {
+  color: #5c564d !important;
+  background: #f0ece4 !important;
+  border-color: rgba(118, 111, 100, 0.35) !important;
+}
+
+.cms-version-tag {
+  margin-inline-end: 0;
+  color: #fffaf1 !important;
+  background: #c8953f !important;
+  border-color: #c8953f !important;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.cms-home-module-status .ant-badge-status-dot {
+  width: 8px;
+  height: 8px;
+}
+
+/* Shared workspace actions and table accents */
+.cms-primary-action.ant-btn-primary:not(:disabled),
+.cms-booking-primary-action.ant-btn-primary:not(:disabled) {
+  color: #12312b !important;
+  background: #c8953f !important;
+  border-color: #c8953f !important;
+  box-shadow: none;
+}
+
+.cms-primary-action.ant-btn-primary:not(:disabled):hover,
+.cms-booking-primary-action.ant-btn-primary:not(:disabled):hover {
+  color: #12312b !important;
+  background: #d4a24f !important;
+  border-color: #d4a24f !important;
+}
+
+.cms-table-title-link {
+  color: #2f6f5e !important;
+  font-weight: 600;
+}
+
+.cms-table-title-link:hover {
+  color: #c8953f !important;
+}
+
+.cms-tour-type-tag {
+  margin-inline-end: 0;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.cms-tour-type-tag--bus {
+  color: #3d5a63 !important;
+  background: #e8eef0 !important;
+  border-color: rgba(61, 90, 99, 0.25) !important;
+}
+
+.cms-tour-type-tag--group {
+  color: #6b5d4d !important;
+  background: #f0ebe3 !important;
+  border-color: rgba(107, 93, 77, 0.25) !important;
+}
+
+.cms-tour-type-tag--sun {
+  color: #8a6a2a !important;
+  background: #f5e6c8 !important;
+  border-color: rgba(200, 149, 63, 0.35) !important;
+}
+
+.cms-booking-source-tag {
+  margin-inline-end: 0;
+  color: #4a4438 !important;
+  background: #f4f1ea !important;
+  border-color: #e4ded1 !important;
+}
+
+.cms-booking-tag {
+  margin-inline-end: 0;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.cms-booking-tag--new {
+  color: #12312b !important;
+  background: #f5e6c8 !important;
+  border-color: rgba(200, 149, 63, 0.45) !important;
+}
+
+.cms-booking-tag--contacted {
+  color: #1f5a4c !important;
+  background: #e4f0ec !important;
+  border-color: rgba(47, 111, 94, 0.35) !important;
+}
+
+.cms-booking-tag--confirmed {
+  color: #fffaf1 !important;
+  background: #2f6f5e !important;
+  border-color: #2f6f5e !important;
+}
+
+.cms-booking-tag--cancelled {
+  color: #5c564d !important;
+  background: #f0ece4 !important;
+  border-color: rgba(118, 111, 100, 0.35) !important;
+}
+
+.cms-booking-tag--completed {
+  color: #4a4438 !important;
+  background: #efe9dd !important;
+  border-color: #e4ded1 !important;
+}

@@ -33,6 +33,7 @@ export const midEarthTheme: ThemeConfig = {
       darkItemBg: "#12312b",
       darkSubMenuItemBg: "#0f2a24",
       darkItemColor: "#c9d3ce",
+      darkGroupTitleColor: "#dfe8e4",
       darkItemSelectedBg: "rgba(200,149,63,0.16)",
       darkItemSelectedColor: "#fffaf1",
       darkItemHoverBg: "rgba(255,255,255,0.06)",
@@ -68,6 +69,9 @@ export const proLayoutToken = {
     colorTextMenuItemHover: brandCream,
     colorTextMenuSelected: brandCream,
     colorTextMenuTitle: brandCream,
-    colorTextMenuSecondary: brandSiderText,
+    colorTextMenuSecondary: "#dfe8e4",
+    colorBgCollapsedButton: brandCream,
+    colorTextCollapsedButton: "#12312b",
+    colorTextCollapsedButtonHover: brandGold,
   },
 } as const;

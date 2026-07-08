@@ -255,6 +255,48 @@ body {
   border-color: #d4a24f !important;
 }
 
+.cms-primary-action.ant-btn-primary:disabled,
+.cms-booking-primary-action.ant-btn-primary:disabled {
+  color: #766f64 !important;
+  background: #efe9dd !important;
+  border-color: #e4ded1 !important;
+  opacity: 1 !important;
+  cursor: not-allowed;
+}
+
+.cms-disabled-action-wrap {
+  display: inline-block;
+}
+
+/* Page header */
+.cms-page-header-title {
+  display: inline-block;
+  max-width: min(100%, 420px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.cms-page-header-subtitle {
+  display: inline-block;
+  max-width: min(100%, 320px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.ant-pro-page-container-warp-page-header .cms-page-header-tags {
+  max-width: 100%;
+}
+
+.ant-pro-page-container-warp-page-header
+  .ant-pro-page-container-warp-page-header-heading-extra {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .cms-table-title-link {
   color: #2f6f5e !important;
   font-weight: 600;
@@ -329,4 +371,22 @@ body {
   color: #4a4438 !important;
   background: #efe9dd !important;
   border-color: #e4ded1 !important;
+}
+
+/* ProTable column settings popover — light surface aligned with table header */
+.ant-pro-table-column-setting-overlay .ant-popover-inner {
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(18, 49, 43, 0.08);
+}
+
+.ant-pro-table-column-setting-overlay .ant-popover-title {
+  margin: 0;
+  padding: 8px 12px;
+  color: #12312b;
+  background: #f9f6ef;
+  border-bottom: 1px solid #efe9dd;
+}
+
+.ant-pro-table-column-setting-overlay .ant-popover-inner-content {
+  padding-block-end: 8px;
 }

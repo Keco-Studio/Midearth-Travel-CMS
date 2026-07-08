@@ -52,6 +52,11 @@ export const midEarthTheme: ThemeConfig = {
       fontWeight: 600,
       primaryShadow: "none",
     },
+    Popover: {
+      colorBgElevated: "#ffffff",
+      colorText: "#12312b",
+      colorTextHeading: "#12312b",
+    },
   },
 };
 

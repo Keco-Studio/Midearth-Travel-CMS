@@ -2,8 +2,8 @@
 
 import { ProDescriptions, ProTable } from "@ant-design/pro-components";
 import type { ProColumns } from "@ant-design/pro-components";
-import { App, Button, Card, Col, Empty, Row, Space, Statistic, Tag, Typography } from "antd";
-import { useMemo, useState } from "react";
+import { App, Button, Card, Col, Empty, Row, Space, Statistic, Tag, Tooltip, Typography } from "antd";
+import { useCallback, useMemo, useState } from "react";
 import { getBookingStatusCounts } from "@/lib/workspace-view-models";
 import type { BookingRecord, BookingSource, BookingStatus } from "@/types/cms";
 
@@ -45,45 +45,54 @@ export function BookingsWorkspace({ bookings }: BookingsWorkspaceProps) {
     [bookings, selectedId],
   );
 
-  const columns: ProColumns<BookingRecord>[] = [
-    {
-      title: "Reference",
-      dataIndex: "reference",
-      render: (_, record) => (
-        <Typography.Link onClick={() => setSelectedId(record.id)}>
-          {record.reference}
-        </Typography.Link>
-      ),
-    },
-    {
-      title: "Customer",
-      dataIndex: "customerName",
-    },
-    {
-      title: "Tour",
-      dataIndex: "tourTitle",
-      render: (_, record) => record.tourTitle ?? "General inquiry",
-    },
-    {
-      title: "Source",
-      dataIndex: "source",
-      render: (_, record) => <Tag className="cms-booking-source-tag">{sourceLabels[record.source]}</Tag>,
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      render: (_, record) => (
-        <Tag bordered className={statusTagClassNames[record.status]}>
-          {statusLabels[record.status]}
-        </Tag>
-      ),
-    },
-    {
-      title: "Created",
-      dataIndex: "createdAt",
-      render: (_, record) => formatDate(record.createdAt),
-    },
-  ];
+  const markContactedDisabledReason = getMarkContactedDisabledReason(selectedBooking);
+
+  const handleSelectBooking = useCallback((bookingId: string) => {
+    setSelectedId(bookingId);
+  }, []);
+
+  const columns: ProColumns<BookingRecord>[] = useMemo(
+    () => [
+      {
+        title: "Reference",
+        dataIndex: "reference",
+        render: (_, record) => (
+          <span className="cms-table-title-link">{record.reference}</span>
+        ),
+      },
+      {
+        title: "Customer",
+        dataIndex: "customerName",
+      },
+      {
+        title: "Tour",
+        dataIndex: "tourTitle",
+        render: (_, record) => record.tourTitle ?? "General inquiry",
+      },
+      {
+        title: "Source",
+        dataIndex: "source",
+        render: (_, record) => (
+          <Tag className="cms-booking-source-tag">{sourceLabels[record.source]}</Tag>
+        ),
+      },
+      {
+        title: "Status",
+        dataIndex: "status",
+        render: (_, record) => (
+          <Tag bordered className={statusTagClassNames[record.status]}>
+            {statusLabels[record.status]}
+          </Tag>
+        ),
+      },
+      {
+        title: "Created",
+        dataIndex: "createdAt",
+        render: (_, record) => formatDate(record.createdAt),
+      },
+    ],
+    [],
+  );
 
   return (
     <Space direction="vertical" size={24} style={{ width: "100%" }}>
@@ -128,18 +137,25 @@ export function BookingsWorkspace({ bookings }: BookingsWorkspaceProps) {
               >
                 Export
               </Button>,
-              <Button
-                key="mark-contacted"
-                type="primary"
-                className="cms-booking-primary-action"
-                disabled={!selectedBooking || selectedBooking.status !== "new"}
-                onClick={() => message.success("Booking marked as contacted")}
+              <Tooltip
+                key="mark-contacted-tooltip"
+                title={markContactedDisabledReason ?? "Mark this booking as contacted"}
               >
-                Mark contacted
-              </Button>,
+                <span className="cms-disabled-action-wrap">
+                  <Button
+                    key="mark-contacted"
+                    type="primary"
+                    className="cms-primary-action"
+                    disabled={markContactedDisabledReason !== null}
+                    onClick={() => message.success("Booking marked as contacted")}
+                  >
+                    Mark contacted
+                  </Button>
+                </span>
+              </Tooltip>,
             ]}
             onRow={(record) => ({
-              onClick: () => setSelectedId(record.id),
+              onClick: () => handleSelectBooking(record.id),
               style: {
                 cursor: "pointer",
                 background: record.id === selectedId ? "#fbf9f4" : undefined,
@@ -158,88 +174,107 @@ export function BookingsWorkspace({ bookings }: BookingsWorkspaceProps) {
         </Col>
 
         <Col xs={24} xl={8}>
-          {selectedBooking ? (
-            <Card title="Booking details">
-              <ProDescriptions
-                column={1}
-                dataSource={selectedBooking}
-                columns={[
-                  { title: "Reference", dataIndex: "reference" },
-                  {
-                    title: "Status",
-                    dataIndex: "status",
-                    render: () => (
-                      <Tag bordered className={statusTagClassNames[selectedBooking.status]}>
-                        {statusLabels[selectedBooking.status]}
-                      </Tag>
-                    ),
-                  },
-                  {
-                    title: "Source",
-                    dataIndex: "source",
-                    render: () => sourceLabels[selectedBooking.source],
-                  },
-                  { title: "Customer", dataIndex: "customerName" },
-                  {
-                    title: "Email",
-                    dataIndex: "customerEmail",
-                    render: () => selectedBooking.customerEmail ?? "—",
-                  },
-                  {
-                    title: "Phone",
-                    dataIndex: "customerPhone",
-                    render: () => selectedBooking.customerPhone ?? "—",
-                  },
-                  {
-                    title: "Tour",
-                    dataIndex: "tourTitle",
-                    render: () => selectedBooking.tourTitle ?? "General inquiry",
-                  },
-                  {
-                    title: "Tour code",
-                    dataIndex: "tourCode",
-                    render: () => selectedBooking.tourCode ?? "—",
-                  },
-                  {
-                    title: "Departure",
-                    dataIndex: "departureDate",
-                    render: () =>
-                      selectedBooking.departureDate
-                        ? formatDateOnly(selectedBooking.departureDate)
-                        : "—",
-                  },
-                  {
-                    title: "Party size",
-                    dataIndex: "partySize",
-                    render: () => selectedBooking.partySize ?? "—",
-                  },
-                  {
-                    title: "Notes",
-                    dataIndex: "notes",
-                    render: () => selectedBooking.notes ?? "—",
-                  },
-                  {
-                    title: "Created",
-                    dataIndex: "createdAt",
-                    render: () => formatDate(selectedBooking.createdAt),
-                  },
-                  {
-                    title: "Updated",
-                    dataIndex: "updatedAt",
-                    render: () => formatDate(selectedBooking.updatedAt),
-                  },
-                ]}
-              />
-            </Card>
-          ) : (
-            <Card>
-              <Empty description="Select a booking to see details" />
-            </Card>
-          )}
+          <BookingDetailsPanel booking={selectedBooking} />
         </Col>
       </Row>
     </Space>
   );
+}
+
+function BookingDetailsPanel({ booking }: { booking: BookingRecord | null }) {
+  if (!booking) {
+    return (
+      <Card>
+        <Empty description="Select a booking to see details" />
+      </Card>
+    );
+  }
+
+  return (
+    <Card title="Booking details">
+      <ProDescriptions
+        key={booking.id}
+        column={1}
+        dataSource={booking}
+        columns={[
+          { title: "Reference", dataIndex: "reference" },
+          {
+            title: "Status",
+            dataIndex: "status",
+            render: () => (
+              <Tag bordered className={statusTagClassNames[booking.status]}>
+                {statusLabels[booking.status]}
+              </Tag>
+            ),
+          },
+          {
+            title: "Source",
+            dataIndex: "source",
+            render: () => sourceLabels[booking.source],
+          },
+          { title: "Customer", dataIndex: "customerName" },
+          {
+            title: "Email",
+            dataIndex: "customerEmail",
+            render: () => booking.customerEmail ?? "—",
+          },
+          {
+            title: "Phone",
+            dataIndex: "customerPhone",
+            render: () => booking.customerPhone ?? "—",
+          },
+          {
+            title: "Tour",
+            dataIndex: "tourTitle",
+            render: () => booking.tourTitle ?? "General inquiry",
+          },
+          {
+            title: "Tour code",
+            dataIndex: "tourCode",
+            render: () => booking.tourCode ?? "—",
+          },
+          {
+            title: "Departure",
+            dataIndex: "departureDate",
+            render: () =>
+              booking.departureDate ? formatDateOnly(booking.departureDate) : "—",
+          },
+          {
+            title: "Party size",
+            dataIndex: "partySize",
+            render: () => booking.partySize ?? "—",
+          },
+          {
+            title: "Notes",
+            dataIndex: "notes",
+            render: () => booking.notes ?? "—",
+          },
+          {
+            title: "Created",
+            dataIndex: "createdAt",
+            render: () => formatDate(booking.createdAt),
+          },
+          {
+            title: "Updated",
+            dataIndex: "updatedAt",
+            render: () => formatDate(booking.updatedAt),
+          },
+        ]}
+      />
+    </Card>
+  );
+}
+
+function getMarkContactedDisabledReason(booking: BookingRecord | null): string | null {
+  if (!booking) {
+    return "Select a booking from the list first";
+  }
+
+  if (booking.status !== "new") {
+    return "Only new bookings can be marked as contacted";
+  }
+
+  return null;
 }
 
 function formatDate(value: string): string {

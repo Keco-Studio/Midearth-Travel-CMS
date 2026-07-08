@@ -1,7 +1,7 @@
 "use client";
 
 import { PageContainer, ProLayout } from "@ant-design/pro-components";
-import { App, Button, Space, Tag } from "antd";
+import { App, Button, Space, Tag, Tooltip } from "antd";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BookingsWorkspace } from "@/components/bookings-workspace";
@@ -39,6 +39,8 @@ export function AdminShell() {
   const pathname = getPathFromAdminState(state.workspace, state.selectedHomeModuleId);
   const pageTitle =
     state.workspace === "home" ? activeModule.name : getWorkspaceTitle(state);
+  const pageSubTitle =
+    state.workspace === "home" ? "Fixed homepage module" : getWorkspaceTitle(state);
 
   const [openKeys, setOpenKeys] = useState<string[]>(["/home"]);
 
@@ -93,7 +95,8 @@ export function AdminShell() {
   return (
     <ProLayout
       title="Midearth CMS"
-      navTheme="realDark"
+      navTheme="light"
+      theme="dark"
       logo={<div style={menuBrandMarkStyle}>MT</div>}
       layout="side"
       fixSiderbar
@@ -106,6 +109,7 @@ export function AdminShell() {
         defaultOpenAll: false,
       }}
       menuProps={{
+        theme: "dark",
         openKeys,
         onOpenChange: (keys) => setOpenKeys(keys),
         onClick: ({ key }) => handleMenuClick(String(key)),
@@ -149,9 +153,15 @@ export function AdminShell() {
       contentStyle={{ padding: 0 }}
     >
       <PageContainer
-        title={pageTitle}
+        title={
+          <Tooltip title={pageTitle}>
+            <span className="cms-page-header-title">{pageTitle}</span>
+          </Tooltip>
+        }
         subTitle={
-          state.workspace === "home" ? "Fixed homepage module" : getWorkspaceTitle(state)
+          <Tooltip title={pageSubTitle}>
+            <span className="cms-page-header-subtitle">{pageSubTitle}</span>
+          </Tooltip>
         }
         extra={renderPageActions(state, activeModule, {
           onPreviewDraft: handlePreviewDraft,
@@ -205,7 +215,7 @@ function renderPageTags(
     );
   }
 
-  return tags;
+  return <Space size={[8, 8]} wrap className="cms-page-header-tags">{tags}</Space>;
 }
 
 function renderPageActions(
@@ -218,21 +228,44 @@ function renderPageActions(
   },
 ) {
   if (state.workspace === "home") {
+    const publishDisabledReason = getPublishDisabledReason(state, activeModule);
+    const canPublish = publishDisabledReason === null;
+
     return (
       <Space wrap>
         <Button type="text" onClick={handlers.onPreviewDraft}>
           Preview Draft
         </Button>
         <Button onClick={handlers.onSaveDraft}>Save Draft</Button>
-        <Button
-          type="primary"
-          disabled={state.hasUnsavedChanges || activeModule.status === "published"}
-          onClick={handlers.onPublish}
-        >
-          Publish
-        </Button>
+        <Tooltip title={publishDisabledReason ?? undefined}>
+          <span className="cms-disabled-action-wrap">
+            <Button
+              type="primary"
+              className="cms-primary-action"
+              disabled={!canPublish}
+              onClick={handlers.onPublish}
+            >
+              Publish
+            </Button>
+          </span>
+        </Tooltip>
       </Space>
     );
+  }
+
+  return null;
+}
+
+function getPublishDisabledReason(
+  state: AdminState,
+  activeModule: ReturnType<typeof getActiveModule>,
+): string | null {
+  if (state.hasUnsavedChanges) {
+    return "Save draft before publishing";
+  }
+
+  if (activeModule.status === "published") {
+    return "Already published. Edit content and save draft to publish updates.";
   }
 
   return null;

@@ -196,9 +196,10 @@ function Toolbar({
 }
 
 function MediaPreview({ asset }: { asset: MediaAsset }) {
-  if (asset.type === "qr") {
+  if (asset.type === "qr" || isContainPreviewAsset(asset)) {
     return (
       <div
+        className="cms-media-preview-contain"
         style={{
           display: "grid",
           placeItems: "center",
@@ -214,7 +215,7 @@ function MediaPreview({ asset }: { asset: MediaAsset }) {
             width: 120,
             height: 120,
             objectFit: "contain",
-            background: "#fff",
+            background: asset.type === "qr" ? "#fff" : "transparent",
           }}
         />
       </div>
@@ -230,4 +231,9 @@ function MediaPreview({ asset }: { asset: MediaAsset }) {
       />
     </div>
   );
+}
+
+function isContainPreviewAsset(asset: MediaAsset): boolean {
+  const normalizedName = asset.fileName.toLowerCase();
+  return normalizedName.includes("logo") || normalizedName.endsWith(".svg");
 }

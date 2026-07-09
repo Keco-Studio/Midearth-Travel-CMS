@@ -98,7 +98,7 @@ export function AdminShell() {
   return (
     <ProLayout
       title="Midearth CMS"
-      navTheme="realDark"
+      navTheme="light"
       theme="dark"
       logo={<div style={menuBrandMarkStyle}>MT</div>}
       layout="side"

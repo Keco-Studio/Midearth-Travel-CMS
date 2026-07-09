@@ -1,7 +1,7 @@
 import { homeModuleSeeds } from "../data/cms-seed.ts";
 import type { HomeModuleId, HomeModuleRecord } from "../types/cms.ts";
 
-export type Workspace = "home" | "tours" | "bookings" | "media" | "settings";
+export type Workspace = "home" | "tours" | "bookings" | "payments" | "media" | "settings";
 
 export type AdminState = {
   workspace: Workspace;
@@ -9,12 +9,15 @@ export type AdminState = {
   selectedHomeModuleId: HomeModuleId;
   homeModules: HomeModuleRecord[];
   hasUnsavedChanges: boolean;
+  focusBookingId: string | null;
+  focusPaymentId: string | null;
 };
 
 const workspaceTitles: Record<Workspace, string> = {
   home: "Homepage Content",
   tours: "Tour Library",
   bookings: "Bookings",
+  payments: "Payments",
   media: "Media Library",
   settings: "Global Settings",
 };
@@ -28,6 +31,8 @@ export function createInitialAdminState(): AdminState {
     selectedHomeModuleId: "hero",
     homeModules: homeModuleSeeds,
     hasUnsavedChanges: false,
+    focusBookingId: null,
+    focusPaymentId: null,
   };
 }
 
@@ -50,6 +55,32 @@ export function selectWorkspace(state: AdminState, workspace: Workspace): AdminS
     ...state,
     workspace,
     expandedWorkspace: expandableWorkspaces.has(workspace) ? workspace : null,
+    focusBookingId: workspace === "bookings" ? state.focusBookingId : null,
+    focusPaymentId: workspace === "payments" ? state.focusPaymentId : null,
+  };
+}
+
+export function openBooking(state: AdminState, bookingId: string): AdminState {
+  return {
+    ...selectWorkspace(state, "bookings"),
+    focusBookingId: bookingId,
+    focusPaymentId: null,
+  };
+}
+
+export function openPayment(state: AdminState, paymentId: string): AdminState {
+  return {
+    ...selectWorkspace(state, "payments"),
+    focusPaymentId: paymentId,
+    focusBookingId: null,
+  };
+}
+
+export function clearWorkspaceFocus(state: AdminState): AdminState {
+  return {
+    ...state,
+    focusBookingId: null,
+    focusPaymentId: null,
   };
 }
 

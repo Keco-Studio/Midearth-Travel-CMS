@@ -2,13 +2,17 @@
 
 import { ProDescriptions, ProTable } from "@ant-design/pro-components";
 import type { ProColumns } from "@ant-design/pro-components";
-import { App, Button, Card, Col, Empty, Row, Space, Statistic, Tag, Tooltip, Typography } from "antd";
-import { useCallback, useMemo, useState } from "react";
-import { getBookingStatusCounts } from "@/lib/workspace-view-models";
-import type { BookingRecord, BookingSource, BookingStatus } from "@/types/cms";
+import { App, Button, Card, Col, Divider, Empty, Row, Space, Statistic, Tag, Tooltip, Typography } from "antd";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { getBookingStatusCounts, getPaymentsForBooking } from "@/lib/workspace-view-models";
+import type { BookingRecord, BookingSource, BookingStatus, PaymentRecord } from "@/types/cms";
 
 type BookingsWorkspaceProps = {
   bookings: BookingRecord[];
+  payments?: PaymentRecord[];
+  focusBookingId?: string | null;
+  onFocusHandled?: () => void;
+  onViewPayment?: (paymentId: string) => void;
 };
 
 const sourceLabels: Record<BookingSource, string> = {
@@ -34,7 +38,13 @@ const statusTagClassNames: Record<BookingStatus, string> = {
   completed: "cms-booking-tag cms-booking-tag--completed",
 };
 
-export function BookingsWorkspace({ bookings }: BookingsWorkspaceProps) {
+export function BookingsWorkspace({
+  bookings,
+  payments = [],
+  focusBookingId,
+  onFocusHandled,
+  onViewPayment,
+}: BookingsWorkspaceProps) {
   const { message } = App.useApp();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading] = useState(false);
@@ -44,6 +54,24 @@ export function BookingsWorkspace({ bookings }: BookingsWorkspaceProps) {
     () => bookings.find((booking) => booking.id === selectedId) ?? null,
     [bookings, selectedId],
   );
+
+  const relatedPayments = useMemo(
+    () => (selectedBooking ? getPaymentsForBooking(payments, selectedBooking.id) : []),
+    [payments, selectedBooking],
+  );
+
+  useEffect(() => {
+    if (!focusBookingId) {
+      return;
+    }
+
+    const bookingExists = bookings.some((booking) => booking.id === focusBookingId);
+    if (bookingExists) {
+      setSelectedId(focusBookingId);
+    }
+
+    onFocusHandled?.();
+  }, [bookings, focusBookingId, onFocusHandled]);
 
   const markContactedDisabledReason = getMarkContactedDisabledReason(selectedBooking);
 
@@ -174,14 +202,26 @@ export function BookingsWorkspace({ bookings }: BookingsWorkspaceProps) {
         </Col>
 
         <Col xs={24} xl={8}>
-          <BookingDetailsPanel booking={selectedBooking} />
+          <BookingDetailsPanel
+            booking={selectedBooking}
+            relatedPayments={relatedPayments}
+            onViewPayment={onViewPayment}
+          />
         </Col>
       </Row>
     </Space>
   );
 }
 
-function BookingDetailsPanel({ booking }: { booking: BookingRecord | null }) {
+function BookingDetailsPanel({
+  booking,
+  relatedPayments,
+  onViewPayment,
+}: {
+  booking: BookingRecord | null;
+  relatedPayments: PaymentRecord[];
+  onViewPayment?: (paymentId: string) => void;
+}) {
   if (!booking) {
     return (
       <Card>
@@ -261,6 +301,37 @@ function BookingDetailsPanel({ booking }: { booking: BookingRecord | null }) {
           },
         ]}
       />
+
+      <Divider style={{ margin: "16px 0" }} />
+
+      <Typography.Title level={5} style={{ marginTop: 0 }}>
+        Payment records
+      </Typography.Title>
+
+      {relatedPayments.length === 0 ? (
+        <Typography.Text type="secondary">No payments recorded for this booking.</Typography.Text>
+      ) : (
+        <Space direction="vertical" size={12} style={{ width: "100%" }}>
+          {relatedPayments.map((payment) => (
+            <Card key={payment.id} size="small" className="cms-related-payment-card">
+              <Space direction="vertical" size={4} style={{ width: "100%" }}>
+                <Space align="center" style={{ justifyContent: "space-between", width: "100%" }}>
+                  <Typography.Link onClick={() => onViewPayment?.(payment.id)}>
+                    {payment.reference}
+                  </Typography.Link>
+                  <Typography.Text strong>
+                    {formatPaymentAmount(payment.amount, payment.currency, payment.type === "refund")}
+                  </Typography.Text>
+                </Space>
+                <Typography.Text type="secondary">{payment.description}</Typography.Text>
+                <Typography.Text type="secondary">
+                  {payment.paidAt ? formatDate(payment.paidAt) : "Not paid yet"} · {payment.status}
+                </Typography.Text>
+              </Space>
+            </Card>
+          ))}
+        </Space>
+      )}
     </Card>
   );
 }
@@ -288,4 +359,13 @@ function formatDateOnly(value: string): string {
   return new Intl.DateTimeFormat("en-CA", {
     dateStyle: "medium",
   }).format(new Date(value));
+}
+
+function formatPaymentAmount(amount: number, currency: string, isRefund: boolean): string {
+  const formatted = new Intl.NumberFormat("en-CA", {
+    style: "currency",
+    currency,
+  }).format(amount);
+
+  return isRefund ? `-${formatted}` : formatted;
 }

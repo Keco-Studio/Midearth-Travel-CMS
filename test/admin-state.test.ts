@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  clearWorkspaceFocus,
   createInitialAdminState,
   getActiveModule,
   getWorkspaceTitle,
+  openBooking,
+  openPayment,
   saveDraft,
   selectHomeModule,
   selectWorkspace,
@@ -77,4 +80,27 @@ test("saving a draft marks the active module as draft and increments draft versi
 
   assert.equal(activeModule.status, "draft");
   assert.equal(activeModule.draftVersion, expectedDraftVersion);
+});
+
+test("opens a booking workspace with focus for cross-navigation", () => {
+  const state = openBooking(createInitialAdminState(), "bk_003");
+
+  assert.equal(state.workspace, "bookings");
+  assert.equal(state.focusBookingId, "bk_003");
+  assert.equal(state.focusPaymentId, null);
+});
+
+test("opens a payment workspace with focus for cross-navigation", () => {
+  const state = openPayment(createInitialAdminState(), "pay_001");
+
+  assert.equal(state.workspace, "payments");
+  assert.equal(state.focusPaymentId, "pay_001");
+  assert.equal(state.focusBookingId, null);
+});
+
+test("clears workspace focus after navigation is handled", () => {
+  const state = clearWorkspaceFocus(openBooking(createInitialAdminState(), "bk_001"));
+
+  assert.equal(state.focusBookingId, null);
+  assert.equal(state.focusPaymentId, null);
 });

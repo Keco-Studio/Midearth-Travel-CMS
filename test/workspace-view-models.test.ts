@@ -3,9 +3,11 @@ import test from "node:test";
 import {
   getBookingStatusCounts,
   getMediaUsageState,
+  getPaymentStatusCounts,
+  getPaymentsForBooking,
   getTourStatusCounts,
 } from "../src/lib/workspace-view-models.ts";
-import type { BookingRecord, MediaAsset, TourRecord } from "../src/types/cms.ts";
+import type { BookingRecord, MediaAsset, PaymentRecord, TourRecord } from "../src/types/cms.ts";
 
 test("counts tour records by status", () => {
   const tours: TourRecord[] = [
@@ -91,4 +93,100 @@ test("counts booking records by status", () => {
     cancelled: 0,
     completed: 0,
   });
+});
+
+test("counts payment records by status", () => {
+  const payments: PaymentRecord[] = [
+    {
+      id: "pay_001",
+      reference: "PAY-1",
+      bookingId: "bk_001",
+      bookingReference: "BK-1",
+      customerName: "A",
+      amount: 100,
+      currency: "CAD",
+      status: "paid",
+      method: "card",
+      type: "deposit",
+      description: "Deposit",
+      createdAt: "2026-07-07T00:00:00Z",
+      updatedAt: "2026-07-07T00:00:00Z",
+    },
+    {
+      id: "pay_002",
+      reference: "PAY-2",
+      bookingId: "bk_001",
+      bookingReference: "BK-1",
+      customerName: "A",
+      amount: 200,
+      currency: "CAD",
+      status: "pending",
+      method: "bank_transfer",
+      type: "balance",
+      description: "Balance",
+      createdAt: "2026-07-07T00:00:00Z",
+      updatedAt: "2026-07-07T00:00:00Z",
+    },
+    {
+      id: "pay_003",
+      reference: "PAY-3",
+      bookingId: "bk_002",
+      bookingReference: "BK-2",
+      customerName: "B",
+      amount: 50,
+      currency: "CAD",
+      status: "failed",
+      method: "card",
+      type: "deposit",
+      description: "Failed deposit",
+      createdAt: "2026-07-07T00:00:00Z",
+      updatedAt: "2026-07-07T00:00:00Z",
+    },
+  ];
+
+  assert.deepEqual(getPaymentStatusCounts(payments), {
+    pending: 1,
+    paid: 1,
+    partial: 0,
+    refunded: 0,
+    failed: 1,
+  });
+});
+
+test("filters payments by booking id", () => {
+  const payments: PaymentRecord[] = [
+    {
+      id: "pay_001",
+      reference: "PAY-1",
+      bookingId: "bk_001",
+      bookingReference: "BK-1",
+      customerName: "A",
+      amount: 100,
+      currency: "CAD",
+      status: "paid",
+      method: "card",
+      type: "deposit",
+      description: "Deposit",
+      createdAt: "2026-07-07T00:00:00Z",
+      updatedAt: "2026-07-07T00:00:00Z",
+    },
+    {
+      id: "pay_002",
+      reference: "PAY-2",
+      bookingId: "bk_002",
+      bookingReference: "BK-2",
+      customerName: "B",
+      amount: 200,
+      currency: "CAD",
+      status: "pending",
+      method: "bank_transfer",
+      type: "balance",
+      description: "Balance",
+      createdAt: "2026-07-07T00:00:00Z",
+      updatedAt: "2026-07-07T00:00:00Z",
+    },
+  ];
+
+  assert.equal(getPaymentsForBooking(payments, "bk_001").length, 1);
+  assert.equal(getPaymentsForBooking(payments, "bk_001")[0]?.id, "pay_001");
 });

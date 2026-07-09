@@ -1,7 +1,10 @@
 "use client";
 
+import "./cms-home-module-menu.css";
 import { StatusTag } from "@/components/status-tag";
 import type { ContentStatus } from "@/types/cms";
+
+const homeModuleTextColor = "#12312b";
 
 type HomeModuleMenuItemProps = {
   path: string;
@@ -27,6 +30,7 @@ export function HomeModuleMenuItem({
       className="cms-home-module-link"
       role="button"
       tabIndex={0}
+      style={{ color: homeModuleTextColor, gap: 12 }}
       onClick={handleActivate}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -35,8 +39,12 @@ export function HomeModuleMenuItem({
         }
       }}
     >
-      <span className="cms-home-module-index">{moduleIndex}</span>
-      <span className="cms-home-module-label">{label}</span>
+      <span className="cms-home-module-index" style={{ color: homeModuleTextColor }}>
+        {moduleIndex}
+      </span>
+      <span className="cms-home-module-label" style={{ color: homeModuleTextColor }}>
+        {label}
+      </span>
       {status ? (
         <span className="cms-home-module-status">
           <StatusTag status={status} variant="badge" />

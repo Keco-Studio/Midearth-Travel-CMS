@@ -1,8 +1,16 @@
-import type { BookingRecord, ContentStatus, MediaAsset, TourRecord } from "../types/cms.ts";
+import type {
+  BookingRecord,
+  ContentStatus,
+  MediaAsset,
+  PaymentRecord,
+  TourRecord,
+} from "../types/cms.ts";
 
 export type TourStatusCounts = Record<ContentStatus, number>;
 
 export type BookingStatusCounts = Record<BookingRecord["status"], number>;
+
+export type PaymentStatusCounts = Record<PaymentRecord["status"], number>;
 
 export type MediaUsageState = {
   label: string;
@@ -37,6 +45,29 @@ export function getBookingStatusCounts(bookings: BookingRecord[]): BookingStatus
       completed: 0,
     },
   );
+}
+
+export function getPaymentStatusCounts(payments: PaymentRecord[]): PaymentStatusCounts {
+  return payments.reduce<PaymentStatusCounts>(
+    (counts, payment) => {
+      counts[payment.status] += 1;
+      return counts;
+    },
+    {
+      pending: 0,
+      paid: 0,
+      partial: 0,
+      refunded: 0,
+      failed: 0,
+    },
+  );
+}
+
+export function getPaymentsForBooking(
+  payments: PaymentRecord[],
+  bookingId: string,
+): PaymentRecord[] {
+  return payments.filter((payment) => payment.bookingId === bookingId);
 }
 
 export function getMediaUsageState(asset: MediaAsset): MediaUsageState {

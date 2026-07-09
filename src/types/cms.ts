@@ -101,3 +101,29 @@ export type BookingRecord = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type PaymentStatus = "pending" | "paid" | "partial" | "refunded" | "failed";
+
+export type PaymentMethod = "card" | "bank_transfer" | "e_transfer" | "cash" | "other";
+
+export type PaymentType = "deposit" | "balance" | "full" | "refund";
+
+export type PaymentRecord = {
+  id: string;
+  reference: string;
+  bookingId: string;
+  bookingReference: string;
+  customerName: string;
+  tourTitle?: string;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  method: PaymentMethod;
+  type: PaymentType;
+  transactionId?: string;
+  description: string;
+  paidAt?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+};

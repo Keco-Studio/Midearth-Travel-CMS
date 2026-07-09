@@ -43,6 +43,12 @@ export function getSidebarNavigation(expandedWorkspace: Workspace | null): Sideb
           children: [],
         },
         {
+          id: "payments",
+          label: "Payments",
+          eyebrow: "Transaction records",
+          children: [],
+        },
+        {
           id: "media",
           label: "Media Library",
           eyebrow: "Images and QR",

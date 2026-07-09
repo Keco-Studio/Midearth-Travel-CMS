@@ -25,17 +25,24 @@ body {
   background: #12312b;
 }
 
-.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-sub.ant-menu-inline {
-  background: #0f2a24;
-}
-
-.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-item-selected {
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-item-selected:not(:has(.cms-home-module-link)) {
   box-shadow: inset 2px 0 0 #c8953f;
 }
 
 .ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-item:not(.ant-menu-item-selected):hover,
 .ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-submenu-title:hover {
   color: #fffaf1;
+}
+
+/* Top-level sidebar items on dark sider (excludes home module list) */
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-item:not(:has(.cms-home-module-link)),
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-submenu-title {
+  color: #dfe8e4 !important;
+}
+
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-item-selected:not(:has(.cms-home-module-link)),
+.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-submenu-open > .ant-menu-submenu-title {
+  color: #fffaf1 !important;
 }
 
 .ant-pro-page-container-children-content {
@@ -74,16 +81,42 @@ body {
   line-height: 1.3;
 }
 
-.ant-pro-layout .ant-layout-sider .ant-menu-dark.ant-menu-inline .ant-menu-item,
-.ant-pro-layout .ant-layout-sider .ant-menu-dark.ant-menu-inline .ant-menu-submenu-title {
-  height: auto;
-  min-height: 40px;
-  line-height: 1.35;
-  padding-block: 8px;
-  margin-block: 0;
+.cms-menu-brand--collapsed {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 12px 0;
+  overflow: visible;
 }
 
-.ant-pro-layout .ant-layout-sider .ant-menu-dark .ant-menu-item .ant-menu-title-content {
+.cms-menu-brand--collapsed > div {
+  flex-shrink: 0;
+}
+
+.ant-pro-sider-collapsed .ant-pro-sider-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-inline: 10px !important;
+  overflow: visible;
+  height: auto !important;
+  min-height: 68px;
+}
+
+.ant-pro-sider-collapsed .ant-pro-sider-logo > a,
+.ant-pro-sider-collapsed .ant-pro-sider-logo > div {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.ant-pro-sider-collapsed .cms-menu-brand-title,
+.ant-pro-sider-collapsed .cms-menu-brand-subtitle {
+  display: none !important;
+}
+
+.ant-pro-layout .ant-layout-sider:not(.ant-pro-sider-collapsed) .ant-menu-dark .ant-menu-item .ant-menu-title-content {
   flex: 1 1 auto;
   min-width: 0;
   overflow: visible;
@@ -91,43 +124,25 @@ body {
   white-space: normal;
 }
 
-.ant-pro-layout .ant-layout-sider .cms-home-module-link {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  color: inherit;
-  cursor: pointer;
-}
-
-.cms-home-module-index {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  background: rgba(200, 149, 63, 0.18);
-  color: #c8953f;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 20px;
-  text-align: center;
-}
-
-.cms-home-module-label {
-  flex: 1 1 auto;
-  min-width: 0;
-  white-space: normal;
-  word-break: break-word;
+.ant-pro-layout .ant-layout-sider:not(.ant-pro-sider-collapsed) .ant-menu-dark.ant-menu-inline .ant-menu-item,
+.ant-pro-layout .ant-layout-sider:not(.ant-pro-sider-collapsed) .ant-menu-dark.ant-menu-inline .ant-menu-submenu-title {
+  height: auto;
+  min-height: 40px;
   line-height: 1.35;
-  font-size: 13px;
+  padding-block: 8px;
+  margin-block: 0;
 }
 
-.cms-home-module-status {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
+.ant-pro-layout .ant-layout-sider.ant-pro-sider-collapsed .ant-menu-dark .ant-menu-item,
+.ant-pro-layout .ant-layout-sider.ant-pro-sider-collapsed .ant-menu-dark .ant-menu-submenu-title {
+  padding-inline: 0 !important;
+  justify-content: center;
+}
+
+.ant-pro-layout .ant-layout-sider.ant-pro-sider-collapsed .ant-menu-dark .ant-menu-title-content {
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 .ant-pro-base-menu .ant-menu-item-group-title {
@@ -179,7 +194,7 @@ body {
   width: 28px !important;
   height: 28px !important;
   inset-block-start: 20px !important;
-  inset-inline-end: -14px !important;
+  inset-inline-end: -18px !important;
   color: #12312b !important;
   background-color: #fffaf1 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
@@ -232,11 +247,6 @@ body {
   border-color: #c8953f !important;
   font-weight: 600;
   border-radius: 6px;
-}
-
-.cms-home-module-status .ant-badge-status-dot {
-  width: 8px;
-  height: 8px;
 }
 
 /* Shared workspace actions and table accents */
@@ -371,6 +381,91 @@ body {
   color: #4a4438 !important;
   background: #efe9dd !important;
   border-color: #e4ded1 !important;
+}
+
+.cms-payment-amount {
+  font-weight: 600;
+  color: #12312b;
+}
+
+.cms-payment-amount--refund {
+  font-weight: 600;
+  color: #8b3a2f;
+}
+
+.cms-payment-type-tag {
+  margin-inline-end: 0;
+  color: #4a4438 !important;
+  background: #f4f1ea !important;
+  border-color: #e4ded1 !important;
+}
+
+.cms-payment-tag {
+  margin-inline-end: 0;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.cms-payment-tag--pending {
+  color: #6b4f1f !important;
+  background: #f8edd8 !important;
+  border-color: rgba(200, 149, 63, 0.45) !important;
+}
+
+.cms-payment-tag--paid {
+  color: #fffaf1 !important;
+  background: #2f6f5e !important;
+  border-color: #2f6f5e !important;
+}
+
+.cms-payment-tag--partial {
+  color: #1f5a4c !important;
+  background: #e4f0ec !important;
+  border-color: rgba(47, 111, 94, 0.35) !important;
+}
+
+.cms-payment-tag--refunded {
+  color: #5c564d !important;
+  background: #f0ece4 !important;
+  border-color: rgba(118, 111, 100, 0.35) !important;
+}
+
+.cms-payment-tag--failed {
+  color: #8b3a2f !important;
+  background: #f8e8e6 !important;
+  border-color: rgba(139, 58, 47, 0.35) !important;
+}
+
+.cms-payment-receipt {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cms-payment-receipt__amount {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cms-payment-receipt__value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #12312b;
+}
+
+.cms-payment-receipt__value--refund {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #8b3a2f;
+}
+
+.cms-related-payment-card {
+  background: #fbf9f4;
+  border-color: #efe9dd;
 }
 
 /* ProTable column settings popover — light surface aligned with table header */

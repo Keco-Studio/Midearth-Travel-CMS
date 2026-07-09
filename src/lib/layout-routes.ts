@@ -40,6 +40,11 @@ export const layoutRouteConfig: { routes: LayoutRoute[] } = {
           workspace: "bookings",
         },
         {
+          path: "/payments",
+          name: "Payments",
+          workspace: "payments",
+        },
+        {
           path: "/media",
           name: "Media Library",
           workspace: "media",
@@ -85,7 +90,13 @@ export function parseLayoutPath(pathname: string): {
   }
 
   const workspace = pathname.replace("/", "") as Workspace;
-  if (workspace === "tours" || workspace === "bookings" || workspace === "media" || workspace === "settings") {
+  if (
+    workspace === "tours" ||
+    workspace === "bookings" ||
+    workspace === "payments" ||
+    workspace === "media" ||
+    workspace === "settings"
+  ) {
     return { workspace };
   }
 

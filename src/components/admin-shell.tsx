@@ -7,21 +7,24 @@ import { useEffect, useMemo, useState } from "react";
 import { BookingsWorkspace } from "@/components/bookings-workspace";
 import { HomeModuleEditor } from "@/components/home-module-editor";
 import { MediaLibrary } from "@/components/media-library";
+import { PaymentsWorkspace } from "@/components/payments-workspace";
 import { SettingsPanel } from "@/components/settings-panel";
 import { HomeModuleMenuItem, MenuBrandHeader, menuBrandMarkStyle } from "@/components/cms-menu-items";
 import { StatusTag } from "@/components/status-tag";
 import { ToursWorkspace } from "@/components/tours-workspace";
-import { bookingSeeds, mediaSeeds, settingsSeed, tourSeeds } from "@/data/cms-seed";
+import { bookingSeeds, mediaSeeds, paymentSeeds, settingsSeed, tourSeeds } from "@/data/cms-seed";
 import {
+  clearWorkspaceFocus,
   createInitialAdminState,
   getActiveModule,
   getWorkspaceTitle,
+  openBooking,
+  openPayment,
   saveDraft,
   selectHomeModule,
   selectWorkspace,
   updateActiveModuleField,
   type AdminState,
-  type Workspace,
 } from "@/lib/admin-state";
 import {
   getPathFromAdminState,
@@ -95,7 +98,7 @@ export function AdminShell() {
   return (
     <ProLayout
       title="Midearth CMS"
-      navTheme="light"
+      navTheme="realDark"
       theme="dark"
       logo={<div style={menuBrandMarkStyle}>MT</div>}
       layout="side"
@@ -148,7 +151,17 @@ export function AdminShell() {
           </Link>
         );
       }}
-      menuHeaderRender={() => <MenuBrandHeader />}
+      menuHeaderRender={(logo, _title, props) => {
+        if (props?.collapsed) {
+          return (
+            <div className="cms-menu-brand cms-menu-brand--collapsed" aria-label="Midearth CMS">
+              {logo}
+            </div>
+          );
+        }
+
+        return <MenuBrandHeader />;
+      }}
       token={proLayoutToken}
       contentStyle={{ padding: 0 }}
     >
@@ -176,8 +189,19 @@ export function AdminShell() {
           ],
         }}
       >
-        {renderWorkspace(state.workspace, activeModule, (key, value) => {
-          setState((current) => updateActiveModuleField(current, key, value));
+        {renderWorkspace(state, activeModule, {
+          onModuleFieldChange: (key, value) => {
+            setState((current) => updateActiveModuleField(current, key, value));
+          },
+          onViewBooking: (bookingId) => {
+            setState((current) => openBooking(current, bookingId));
+          },
+          onViewPayment: (paymentId) => {
+            setState((current) => openPayment(current, paymentId));
+          },
+          onFocusHandled: () => {
+            setState((current) => clearWorkspaceFocus(current));
+          },
         })}
       </PageContainer>
     </ProLayout>
@@ -272,27 +296,54 @@ function getPublishDisabledReason(
 }
 
 function renderWorkspace(
-  workspace: Workspace,
+  state: AdminState,
   activeModule: ReturnType<typeof getActiveModule>,
-  onModuleFieldChange: (key: string, value: (typeof activeModule.data)[string]) => void,
+  handlers: {
+    onModuleFieldChange: (key: string, value: (typeof activeModule.data)[string]) => void;
+    onViewBooking: (bookingId: string) => void;
+    onViewPayment: (paymentId: string) => void;
+    onFocusHandled: () => void;
+  },
 ) {
-  if (workspace === "home") {
-    return <HomeModuleEditor module={activeModule} onChange={onModuleFieldChange} />;
+  if (state.workspace === "home") {
+    return (
+      <HomeModuleEditor module={activeModule} onChange={handlers.onModuleFieldChange} />
+    );
   }
 
-  if (workspace === "tours") {
+  if (state.workspace === "tours") {
     return <ToursWorkspace tours={tourSeeds} />;
   }
 
-  if (workspace === "bookings") {
-    return <BookingsWorkspace bookings={bookingSeeds} />;
+  if (state.workspace === "bookings") {
+    return (
+      <BookingsWorkspace
+        bookings={bookingSeeds}
+        payments={paymentSeeds}
+        focusBookingId={state.focusBookingId}
+        onFocusHandled={handlers.onFocusHandled}
+        onViewPayment={handlers.onViewPayment}
+      />
+    );
   }
 
-  if (workspace === "media") {
+  if (state.workspace === "payments") {
+    return (
+      <PaymentsWorkspace
+        payments={paymentSeeds}
+        bookings={bookingSeeds}
+        focusPaymentId={state.focusPaymentId}
+        onFocusHandled={handlers.onFocusHandled}
+        onViewBooking={handlers.onViewBooking}
+      />
+    );
+  }
+
+  if (state.workspace === "media") {
     return <MediaLibrary assets={mediaSeeds} />;
   }
 
-  if (workspace === "settings") {
+  if (state.workspace === "settings") {
     return <SettingsPanel settings={settingsSeed} />;
   }
 

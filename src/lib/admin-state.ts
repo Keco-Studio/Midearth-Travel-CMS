@@ -1,7 +1,7 @@
 import { homeModuleSeeds } from "../data/cms-seed.ts";
 import type { HomeModuleId, HomeModuleRecord } from "../types/cms.ts";
 
-export type Workspace = "home" | "tours" | "bookings" | "payments" | "media" | "settings";
+export type Workspace = "home" | "tours" | "bookings" | "payments" | "settings";
 
 export type AdminState = {
   workspace: Workspace;
@@ -18,7 +18,6 @@ const workspaceTitles: Record<Workspace, string> = {
   tours: "Tour Library",
   bookings: "Bookings",
   payments: "Payments",
-  media: "Media Library",
   settings: "Global Settings",
 };
 

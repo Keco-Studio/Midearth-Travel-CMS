@@ -9,11 +9,12 @@ import {
   ProFormText,
   ProFormTextArea,
 } from "@ant-design/pro-components";
-import { App, Button, Col, Input, Space } from "antd";
-import { LinkOutlined } from "@ant-design/icons";
+import { App, Button, Col, Input, Space, Upload } from "antd";
+import { DeleteOutlined, LinkOutlined, UploadOutlined } from "@ant-design/icons";
 import { useMemo } from "react";
 import { AssetPreview } from "@/components/asset-preview";
 import { FORBIDDEN_FIELD_KEYS } from "@/lib/content-rules";
+import { validateInlineImageFile } from "@/lib/inline-image-upload";
 import { getModuleFieldViewModels } from "@/lib/module-editor";
 import type { ContentValue, FieldDefinition, HomeModuleRecord } from "@/types/cms";
 
@@ -57,7 +58,7 @@ export function HomeModuleEditor({ module, onChange }: HomeModuleEditorProps) {
           errors={field.errors}
           key={field.definition.key}
           name={field.definition.key}
-          onSelectMedia={() => message.info("Media picker opened")}
+          onUploadError={(error) => message.error(error)}
           value={field.value}
         />
       ))}
@@ -70,7 +71,7 @@ type FieldControlProps = {
   name: string;
   value: ContentValue | "";
   errors: string[];
-  onSelectMedia: () => void;
+  onUploadError: (error: string) => void;
 };
 
 function FieldControl({
@@ -78,7 +79,7 @@ function FieldControl({
   name,
   value,
   errors,
-  onSelectMedia,
+  onUploadError,
 }: FieldControlProps) {
   const rules = [
     ...(definition.required
@@ -156,15 +157,13 @@ function FieldControl({
     return (
       <Col {...colProps}>
         <ProFormItem name={name} label={label} rules={rules} tooltip={tooltip}>
-          <Space direction="vertical" size={12} style={{ width: "100%" }}>
-            <Space.Compact block>
-              <Input maxLength={definition.maxLength} />
-              <Button type="default" onClick={onSelectMedia}>
-                Select Media
-              </Button>
-            </Space.Compact>
-            <AssetPreview alt={definition.label} url={previewUrl} />
-          </Space>
+          <InlineImageUpload
+            alt={definition.label}
+            fallbackValue={previewUrl}
+            maxLength={definition.maxLength}
+            onError={onUploadError}
+            variant={definition.key.toLowerCase().includes("qr") ? "qr" : "image"}
+          />
         </ProFormItem>
       </Col>
     );
@@ -191,5 +190,75 @@ function FieldControl({
         showCount: Boolean(definition.maxLength),
       }}
     />
+  );
+}
+
+type InlineImageUploadProps = {
+  value?: string;
+  onChange?: (value: string) => void;
+  alt: string;
+  fallbackValue: string;
+  maxLength?: number;
+  variant: "image" | "qr";
+  onError: (error: string) => void;
+};
+
+function InlineImageUpload({
+  value,
+  onChange,
+  alt,
+  fallbackValue,
+  maxLength,
+  variant,
+  onError,
+}: InlineImageUploadProps) {
+  const currentValue = value ?? fallbackValue;
+
+  function handleImageSelection(file: File) {
+    const validation = validateInlineImageFile(file);
+
+    if (!validation.ok) {
+      onError(validation.error);
+      return Upload.LIST_IGNORE;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        onChange?.(reader.result);
+      }
+    };
+    reader.onerror = () => onError("Image could not be read");
+    reader.readAsDataURL(file);
+
+    return Upload.LIST_IGNORE;
+  }
+
+  return (
+    <Space className="cms-inline-image-field" direction="vertical" size={12}>
+      <Input
+        maxLength={maxLength}
+        placeholder="/images/example.jpg"
+        value={currentValue}
+        onChange={(event) => onChange?.(event.target.value)}
+      />
+      <AssetPreview alt={alt} url={currentValue} variant={variant} />
+      <Space className="cms-inline-image-actions" wrap>
+        <Upload
+          accept="image/*"
+          beforeUpload={handleImageSelection}
+          showUploadList={false}
+        >
+          <Button icon={<UploadOutlined />}>Choose Image</Button>
+        </Upload>
+        <Button
+          disabled={!currentValue}
+          icon={<DeleteOutlined />}
+          onClick={() => onChange?.("")}
+        >
+          Remove Image
+        </Button>
+      </Space>
+    </Space>
   );
 }

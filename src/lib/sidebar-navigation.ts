@@ -48,12 +48,6 @@ export function getSidebarNavigation(expandedWorkspace: Workspace | null): Sideb
           eyebrow: "Transaction records",
           children: [],
         },
-        {
-          id: "media",
-          label: "Media Library",
-          eyebrow: "Images and QR",
-          children: [],
-        },
       ],
     },
     {

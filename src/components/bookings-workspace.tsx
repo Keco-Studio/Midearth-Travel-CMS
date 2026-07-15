@@ -1,8 +1,8 @@
 "use client";
 
-import { ProDescriptions, ProTable } from "@ant-design/pro-components";
+import { ProTable } from "@ant-design/pro-components";
 import type { ProColumns } from "@ant-design/pro-components";
-import { App, Button, Card, Col, Divider, Empty, Row, Space, Statistic, Tag, Tooltip, Typography } from "antd";
+import { App, Button, Card, Col, Descriptions, Divider, Empty, Row, Space, Statistic, Tag, Tooltip, Typography } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getBookingStatusCounts, getPaymentsForBooking } from "@/lib/workspace-view-models";
 import type { BookingRecord, BookingSource, BookingStatus, PaymentRecord } from "@/types/cms";
@@ -232,75 +232,27 @@ function BookingDetailsPanel({
 
   return (
     <Card title="Booking details">
-      <ProDescriptions
-        key={booking.id}
-        column={1}
-        dataSource={booking}
-        columns={[
-          { title: "Reference", dataIndex: "reference" },
-          {
-            title: "Status",
-            dataIndex: "status",
-            render: () => (
-              <Tag bordered className={statusTagClassNames[booking.status]}>
-                {statusLabels[booking.status]}
-              </Tag>
-            ),
-          },
-          {
-            title: "Source",
-            dataIndex: "source",
-            render: () => sourceLabels[booking.source],
-          },
-          { title: "Customer", dataIndex: "customerName" },
-          {
-            title: "Email",
-            dataIndex: "customerEmail",
-            render: () => booking.customerEmail ?? "—",
-          },
-          {
-            title: "Phone",
-            dataIndex: "customerPhone",
-            render: () => booking.customerPhone ?? "—",
-          },
-          {
-            title: "Tour",
-            dataIndex: "tourTitle",
-            render: () => booking.tourTitle ?? "General inquiry",
-          },
-          {
-            title: "Tour code",
-            dataIndex: "tourCode",
-            render: () => booking.tourCode ?? "—",
-          },
-          {
-            title: "Departure",
-            dataIndex: "departureDate",
-            render: () =>
-              booking.departureDate ? formatDateOnly(booking.departureDate) : "—",
-          },
-          {
-            title: "Party size",
-            dataIndex: "partySize",
-            render: () => booking.partySize ?? "—",
-          },
-          {
-            title: "Notes",
-            dataIndex: "notes",
-            render: () => booking.notes ?? "—",
-          },
-          {
-            title: "Created",
-            dataIndex: "createdAt",
-            render: () => formatDate(booking.createdAt),
-          },
-          {
-            title: "Updated",
-            dataIndex: "updatedAt",
-            render: () => formatDate(booking.updatedAt),
-          },
-        ]}
-      />
+      <Descriptions key={booking.id} column={1} styles={{ content: { minWidth: 0 } }}>
+        <Descriptions.Item label="Reference">{booking.reference}</Descriptions.Item>
+        <Descriptions.Item label="Status">
+          <Tag bordered className={statusTagClassNames[booking.status]}>
+            {statusLabels[booking.status]}
+          </Tag>
+        </Descriptions.Item>
+        <Descriptions.Item label="Source">{sourceLabels[booking.source]}</Descriptions.Item>
+        <Descriptions.Item label="Customer">{booking.customerName}</Descriptions.Item>
+        <Descriptions.Item label="Email">{booking.customerEmail ?? "—"}</Descriptions.Item>
+        <Descriptions.Item label="Phone">{booking.customerPhone ?? "—"}</Descriptions.Item>
+        <Descriptions.Item label="Tour">{booking.tourTitle ?? "General inquiry"}</Descriptions.Item>
+        <Descriptions.Item label="Tour code">{booking.tourCode ?? "—"}</Descriptions.Item>
+        <Descriptions.Item label="Departure">
+          {booking.departureDate ? formatDateOnly(booking.departureDate) : "—"}
+        </Descriptions.Item>
+        <Descriptions.Item label="Party size">{booking.partySize ?? "—"}</Descriptions.Item>
+        <Descriptions.Item label="Notes">{booking.notes ?? "—"}</Descriptions.Item>
+        <Descriptions.Item label="Created">{formatDate(booking.createdAt)}</Descriptions.Item>
+        <Descriptions.Item label="Updated">{formatDate(booking.updatedAt)}</Descriptions.Item>
+      </Descriptions>
 
       <Divider style={{ margin: "16px 0" }} />
 

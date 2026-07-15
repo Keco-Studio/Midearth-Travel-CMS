@@ -23,11 +23,11 @@ test("starts in the home workspace with hero selected", () => {
 });
 
 test("updates workspace title when switching sections", () => {
-  const state = selectWorkspace(createInitialAdminState(), "media");
+  const state = selectWorkspace(createInitialAdminState(), "tours");
 
-  assert.equal(state.workspace, "media");
+  assert.equal(state.workspace, "tours");
   assert.equal(state.expandedWorkspace, null);
-  assert.equal(getWorkspaceTitle(state), "Media Library");
+  assert.equal(getWorkspaceTitle(state), "Tour Library");
 });
 
 test("clicking an expanded workspace again collapses its child items", () => {

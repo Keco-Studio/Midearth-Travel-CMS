@@ -7,13 +7,17 @@ import {
   getPaymentsForBooking,
   getTourStatusCounts,
 } from "../src/lib/workspace-view-models.ts";
+import { mapTravelToursToRecords } from "../src/lib/travel-data-mapper.ts";
 import type { BookingRecord, MediaAsset, PaymentRecord, TourRecord } from "../src/types/cms.ts";
 
 test("counts tour records by status", () => {
+  const baseTour = mapTravelToursToRecords()[0];
   const tours: TourRecord[] = [
     {
+      ...baseTour,
       slug: "published-tour",
       title: "Published Tour",
+      image: "/published-tour.jpg",
       region: "Canada",
       duration: "5 days",
       tourType: "Group Tour",
@@ -21,8 +25,10 @@ test("counts tour records by status", () => {
       updatedAt: "2026-07-06T09:00:00Z",
     },
     {
+      ...baseTour,
       slug: "draft-tour",
       title: "Draft Tour",
+      image: "/draft-tour.jpg",
       region: "Europe",
       duration: "7 days",
       tourType: "Bus Tour",

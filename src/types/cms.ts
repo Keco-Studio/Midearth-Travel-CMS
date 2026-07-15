@@ -53,12 +53,40 @@ export type HomeModuleRecord = {
   data: Record<string, ContentValue>;
 };
 
+export type TourFareFields = {
+  child: string;
+  single: string;
+  double: string;
+  triple: string;
+  quad: string;
+};
+
 export type TourRecord = {
   slug: string;
+  code: string;
   title: string;
+  localizedTitle: string;
+  image: string;
   region: string;
+  subregion: string;
   duration: string;
-  tourType: "Bus Tour" | "Group Tour" | "Sun Destinations";
+  localizedDuration: string;
+  tourType: string;
+  departures: string;
+  localizedDepartures: string;
+  highlights: string;
+  localizedHighlights: string;
+  description: string;
+  localizedDescription: string;
+  fares: TourFareFields;
+  pdfTitle: string;
+  localizedPdfTitle: string;
+  pdfFileName: string;
+  specialOffer: boolean;
+  specialDeals: boolean;
+  vacationPackage: boolean;
+  travelNewsPackage: boolean;
+  busTourPackage: boolean;
   status: ContentStatus;
   updatedAt: string;
 };

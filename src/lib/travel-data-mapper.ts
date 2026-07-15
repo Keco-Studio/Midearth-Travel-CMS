@@ -4,24 +4,62 @@ import type { MediaAsset, SiteSettings, TourRecord } from "../types/cms.ts";
 
 const uploadedAt = "2026-07-01T10:00:00Z";
 
-function normalizeTourType(tourType: string): TourRecord["tourType"] {
-  if (tourType === "Bus Tour" || tourType === "Group Tour" || tourType === "Sun Destinations") {
-    return tourType;
-  }
-
-  return "Group Tour";
-}
-
 export function mapTravelToursToRecords(): TourRecord[] {
   return tours.map((tour) => ({
     slug: tour.slug,
+    code: tour.code ?? "",
     title: tour.pageTitle ?? tour.title,
+    localizedTitle: "",
+    image: tour.image,
     region: tour.region,
+    subregion: "",
     duration: tour.duration,
-    tourType: normalizeTourType(tour.tourType),
+    localizedDuration: "",
+    tourType: tour.tourType,
+    departures: tour.departures?.join(", ") ?? "",
+    localizedDepartures: "",
+    highlights: (tour.highlights ?? tour.tags).join(", "),
+    localizedHighlights: "",
+    description: formatTourDescription(tour),
+    localizedDescription: "",
+    fares: mapTourFares(tour.fares),
+    pdfTitle: "Download PDF for tour details",
+    localizedPdfTitle: "",
+    pdfFileName: "",
+    specialOffer: tour.featured ?? false,
+    specialDeals: tour.hotSale ?? false,
+    vacationPackage: tour.tourType === "Group Tour",
+    travelNewsPackage: false,
+    busTourPackage: tour.tourType === "Bus Tour",
     status: "published" as const,
     updatedAt: uploadedAt,
   }));
+}
+
+function formatTourDescription(tour: (typeof tours)[number]): string {
+  if (!tour.itinerary?.length) {
+    return tour.description;
+  }
+
+  return tour.itinerary
+    .map(({ day, title, description }) =>
+      [`Day ${day}: ${title}`, description].filter(Boolean).join("\n"),
+    )
+    .join("\n\n");
+}
+
+function mapTourFares(fares: (typeof tours)[number]["fares"]): TourRecord["fares"] {
+  const byLabel = new Map(
+    (fares ?? []).map(({ label, price }) => [label.trim().toLocaleLowerCase("en"), price]),
+  );
+
+  return {
+    child: byLabel.get("child") ?? "",
+    single: byLabel.get("single") ?? "",
+    double: byLabel.get("double") ?? "",
+    triple: byLabel.get("triple") ?? "",
+    quad: byLabel.get("quad") ?? "",
+  };
 }
 
 export function mapTravelSiteSettings(): SiteSettings {

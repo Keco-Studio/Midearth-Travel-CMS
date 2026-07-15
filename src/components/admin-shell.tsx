@@ -6,13 +6,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BookingsWorkspace } from "@/components/bookings-workspace";
 import { HomeModuleEditor } from "@/components/home-module-editor";
-import { MediaLibrary } from "@/components/media-library";
 import { PaymentsWorkspace } from "@/components/payments-workspace";
 import { SettingsPanel } from "@/components/settings-panel";
 import { HomeModuleMenuItem, MenuBrandHeader, menuBrandMarkStyle } from "@/components/cms-menu-items";
 import { StatusTag } from "@/components/status-tag";
 import { ToursWorkspace } from "@/components/tours-workspace";
-import { bookingSeeds, mediaSeeds, paymentSeeds, settingsSeed, tourSeeds } from "@/data/cms-seed";
+import { bookingSeeds, paymentSeeds, settingsSeed, tourSeeds } from "@/data/cms-seed";
 import {
   clearWorkspaceFocus,
   createInitialAdminState,
@@ -43,7 +42,7 @@ export function AdminShell() {
   const pageTitle =
     state.workspace === "home" ? activeModule.name : getWorkspaceTitle(state);
   const pageSubTitle =
-    state.workspace === "home" ? "Fixed homepage module" : getWorkspaceTitle(state);
+    state.workspace === "home" ? "Fixed homepage module" : undefined;
 
   const [openKeys, setOpenKeys] = useState<string[]>(["/home"]);
 
@@ -172,9 +171,11 @@ export function AdminShell() {
           </Tooltip>
         }
         subTitle={
-          <Tooltip title={pageSubTitle}>
-            <span className="cms-page-header-subtitle">{pageSubTitle}</span>
-          </Tooltip>
+          pageSubTitle ? (
+            <Tooltip title={pageSubTitle}>
+              <span className="cms-page-header-subtitle">{pageSubTitle}</span>
+            </Tooltip>
+          ) : undefined
         }
         extra={renderPageActions(state, activeModule, {
           onPreviewDraft: handlePreviewDraft,
@@ -183,10 +184,10 @@ export function AdminShell() {
         })}
         tags={renderPageTags(state, activeModule)}
         breadcrumb={{
-          items: [
-            { title: getWorkspaceTitle(state) },
-            { title: pageTitle },
-          ],
+          items:
+            state.workspace === "home"
+              ? [{ title: getWorkspaceTitle(state) }, { title: pageTitle }]
+              : [{ title: pageTitle }],
         }}
       >
         {renderWorkspace(state, activeModule, {
@@ -337,10 +338,6 @@ function renderWorkspace(
         onViewBooking={handlers.onViewBooking}
       />
     );
-  }
-
-  if (state.workspace === "media") {
-    return <MediaLibrary assets={mediaSeeds} />;
   }
 
   if (state.workspace === "settings") {

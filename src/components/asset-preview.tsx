@@ -1,4 +1,4 @@
-import { isLocalPublicAssetPath } from "@/lib/travel-data-mapper";
+import { isPreviewableImageUrl } from "@/lib/inline-image-upload";
 
 type AssetPreviewProps = {
   url: string;
@@ -7,7 +7,7 @@ type AssetPreviewProps = {
 };
 
 export function AssetPreview({ url, alt, variant = "image" }: AssetPreviewProps) {
-  if (!url || !isLocalPublicAssetPath(url)) {
+  if (!isPreviewableImageUrl(url)) {
     return null;
   }
 
